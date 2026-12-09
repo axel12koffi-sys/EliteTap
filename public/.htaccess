@@ -9,6 +9,10 @@ DirectoryIndex index.php
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # www.elitetap.ca -> elitetap.ca (une seule adresse pour Google)
+  RewriteCond %{HTTP_HOST} ^www\.elitetap\.ca$ [NC]
+  RewriteRule ^ https://elitetap.ca%{REQUEST_URI} [L,R=301]
+
   # Fichiers réels (CSS, images…) servis directement, le reste passe par index.php
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^ index.php [QSA,L]
