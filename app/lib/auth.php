@@ -84,7 +84,7 @@ function logout_user(): void
 
 function throttle_key(string $scope, string $extra = ''): string
 {
-    $ip = $_SERVER['REMOTE_ADDR'] ?? '0';
+    $ip = client_ip() ?: '0';
     return hash('sha256', $scope . '|' . $ip . '|' . strtolower($extra) . '|' . config('secret'));
 }
 

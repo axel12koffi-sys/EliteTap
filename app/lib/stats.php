@@ -11,7 +11,7 @@ function is_bot(): bool
 /** Identifiant visiteur anonyme, change chaque jour (aucune IP stockée). */
 function visitor_id(): string
 {
-    $raw = ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . ($_SERVER['HTTP_USER_AGENT'] ?? '') . '|' . date('Y-m-d');
+    $raw = client_ip() . '|' . ($_SERVER['HTTP_USER_AGENT'] ?? '') . '|' . date('Y-m-d');
     return substr(hash_hmac('sha256', $raw, (string) config('secret')), 0, 16);
 }
 
