@@ -6,7 +6,7 @@
   <a class="btn btn-light" href="/#materiaux" target="_blank" rel="noopener">Voir sur l'accueil</a>
 </div>
 
-<form method="post" action="/admin/designs" enctype="multipart/form-data" class="panel form">
+<form method="post" action="/tapmin/designs" enctype="multipart/form-data" class="panel form">
   <?= csrf_field() ?>
   <h2 class="h2">Ajouter des photos</h2>
   <div class="grid-2">
@@ -30,7 +30,7 @@
     <?php foreach ($designs as $i => $d): ?>
       <div class="panel design-item<?= $d['is_visible'] ? '' : ' is-off' ?>">
         <img src="/uploads/designs/<?= e($d['thumb_path']) ?>" alt="<?= e($d['title']) ?>" loading="lazy">
-        <form method="post" action="/admin/designs/<?= (int) $d['id'] ?>" class="form">
+        <form method="post" action="/tapmin/designs/<?= (int) $d['id'] ?>" class="form">
           <?= csrf_field() ?>
           <label class="visually-hidden" for="dt-<?= (int) $d['id'] ?>">Titre</label>
           <input id="dt-<?= (int) $d['id'] ?>" type="text" name="title" maxlength="120" value="<?= e($d['title']) ?>" class="cell-input">
@@ -44,7 +44,7 @@
             <button class="icon-btn" type="submit" name="action" value="down" aria-label="Reculer"<?= $i === count($designs) - 1 ? ' disabled' : '' ?>>→</button>
           </div>
         </form>
-        <form method="post" action="/admin/designs/<?= (int) $d['id'] ?>" data-confirm="Supprimer cette photo ?">
+        <form method="post" action="/tapmin/designs/<?= (int) $d['id'] ?>" data-confirm="Supprimer cette photo ?">
           <?= csrf_field() ?><input type="hidden" name="action" value="delete">
           <button class="btn btn-text danger btn-sm" type="submit">Supprimer</button>
         </form>

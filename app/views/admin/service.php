@@ -8,19 +8,19 @@ $pct = fn(int $a, int $b) => $b ? (int) round($a / $b * 100) . ' %' : '—';
     <p class="muted">Clavardage, messages et demandes à traiter. Vous êtes affiché <strong><?= $presence['online'] ? 'en ligne' : 'absent' ?></strong> (<?= e($presence['reason']) ?>).</p>
   </div>
   <div class="row-actions">
-    <a class="btn btn-primary" href="/admin/chat">Ouvrir le clavardage</a>
-    <a class="btn btn-light" href="/admin/messages">Messages</a>
+    <a class="btn btn-primary" href="/tapmin/chat">Ouvrir le clavardage</a>
+    <a class="btn btn-light" href="/tapmin/messages">Messages</a>
   </div>
 </div>
 
 <?php if (!$chat['ready']): ?><p class="alert alert-error">Le clavardage a besoin de la migration 006 (phpMyAdmin).</p><?php endif; ?>
 
 <div class="kpis kpis-5">
-  <a class="kpi kpi-link<?= ($chat['waiting'] ?? 0) ? ' kpi-alert' : '' ?>" href="/admin/chat"><span>Clavardages en attente</span><strong><?= $chat['waiting'] ?? 0 ?></strong><em><?= $chat['active'] ?? 0 ?> en cours · <?= $chat['today'] ?? 0 ?> aujourd'hui</em></a>
+  <a class="kpi kpi-link<?= ($chat['waiting'] ?? 0) ? ' kpi-alert' : '' ?>" href="/tapmin/chat"><span>Clavardages en attente</span><strong><?= $chat['waiting'] ?? 0 ?></strong><em><?= $chat['active'] ?? 0 ?> en cours · <?= $chat['today'] ?? 0 ?> aujourd'hui</em></a>
   <div class="kpi"><span>Première réponse</span><strong><?= $fmtDelay($chat['median'] ?? null) ?></strong><em>médiane sur 7 jours · <?= $pct($chat['answered'] ?? 0, $chat['week'] ?? 0) ?> des discussions répondues</em></div>
   <div class="kpi"><span>Satisfaction</span><strong><?= $pct($chat['happy'] ?? 0, $chat['rated'] ?? 0) ?></strong><em><?= $chat['rated'] ?? 0 ?> avis sur 7 jours</em></div>
-  <a class="kpi kpi-link<?= ($inbox['unread'] ?? 0) ? ' kpi-alert' : '' ?>" href="/admin/messages?vue=non-lues"><span>Messages non lus</span><strong><?= $inbox['unread'] ?? 0 ?></strong><em><?= $inbox['open'] ?? 0 ?> conversations ouvertes · <?= $inbox['week'] ?? 0 ?> reçus en 7 jours</em></a>
-  <a class="kpi kpi-link" href="/admin/commandes?statut=devis"><span>Commandes à suivre</span><strong><?= $orders['service'] + $orders['unconfirmed'] ?></strong><em><?= $orders['service'] ?> à régler avec le service · <?= $orders['unconfirmed'] ?> non confirmées (48 h)</em></a>
+  <a class="kpi kpi-link<?= ($inbox['unread'] ?? 0) ? ' kpi-alert' : '' ?>" href="/tapmin/messages?vue=non-lues"><span>Messages non lus</span><strong><?= $inbox['unread'] ?? 0 ?></strong><em><?= $inbox['open'] ?? 0 ?> conversations ouvertes · <?= $inbox['week'] ?? 0 ?> reçus en 7 jours</em></a>
+  <a class="kpi kpi-link" href="/tapmin/commandes?statut=devis"><span>Commandes à suivre</span><strong><?= $orders['service'] + $orders['unconfirmed'] ?></strong><em><?= $orders['service'] ?> à régler avec le service · <?= $orders['unconfirmed'] ?> non confirmées (48 h)</em></a>
 </div>
 
 <div class="dash-cols">
@@ -31,7 +31,7 @@ $pct = fn(int $a, int $b) => $b ? (int) round($a / $b * 100) . ' %' : '—';
     <?php else: ?>
       <ul class="plain-list">
         <?php foreach ($chat['queue'] as $q): ?>
-          <li><a href="/admin/chat?s=<?= (int) $q['id'] ?>"><strong><?= e($q['visitor_name'] ?: 'Visiteur #' . $q['id']) ?></strong></a>
+          <li><a href="/tapmin/chat?s=<?= (int) $q['id'] ?>"><strong><?= e($q['visitor_name'] ?: 'Visiteur #' . $q['id']) ?></strong></a>
             <span class="muted small">depuis <?= max(1, (int) round((time() - strtotime($q['created_at'])) / 60)) ?> min</span><br>
             <span class="small"><?= e(mb_strimwidth((string) $q['first_body'], 0, 120, '…')) ?></span></li>
         <?php endforeach; ?>
@@ -45,7 +45,7 @@ $pct = fn(int $a, int $b) => $b ? (int) round($a / $b * 100) . ' %' : '—';
     <?php else: ?>
       <ul class="plain-list">
         <?php foreach ($inbox['latest'] as $t): ?>
-          <li><a href="/admin/messages/<?= (int) $t['id'] ?>"><strong><?= e($t['contact_name'] ?: $t['contact_email']) ?></strong> — <?= e($t['subject']) ?></a>
+          <li><a href="/tapmin/messages/<?= (int) $t['id'] ?>"><strong><?= e($t['contact_name'] ?: $t['contact_email']) ?></strong> — <?= e($t['subject']) ?></a>
             <span class="muted small"><?= date_fr($t['last_message_at']) ?></span><br>
             <span class="small muted"><?= e(mb_strimwidth(preg_replace('/\s+/', ' ', (string) $t['last_body']), 0, 120, '…')) ?></span></li>
         <?php endforeach; ?>
@@ -73,7 +73,7 @@ $pct = fn(int $a, int $b) => $b ? (int) round($a / $b * 100) . ' %' : '—';
       <dt>Discussions</dt><dd><?= $chat['week'] ?? 0 ?></dd>
       <dt>Nouvelles demandes</dt><dd><?= $orders['new'] ?> commande(s)</dd>
       <dt>En design / épreuve</dt><dd><?= $orders['design'] ?></dd>
-      <?php if ($ship): ?><dt>Livraisons</dt><dd><a href="/admin/livraisons"><?= $ship['toShip'] ?> à expédier · <?= $ship['attention'] ?> à préparer ou en problème</a><?= $ship['problems'] ? ' <span class="status status-disabled">' . $ship['problems'] . ' problème(s)</span>' : '' ?></dd><?php endif; ?>
+      <?php if ($ship): ?><dt>Livraisons</dt><dd><a href="/tapmin/livraisons"><?= $ship['toShip'] ?> à expédier · <?= $ship['attention'] ?> à préparer ou en problème</a><?= $ship['problems'] ? ' <span class="status status-disabled">' . $ship['problems'] . ' problème(s)</span>' : '' ?></dd><?php endif; ?>
       <dt>Infolettre</dt><dd><?= $news === null ? '—' : $news . ' nouvel(s) abonné(s) confirmé(s)' ?></dd>
     </dl>
   </div>

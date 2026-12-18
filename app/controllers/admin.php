@@ -74,7 +74,7 @@ function admin_order_save(string $id): void
                 ['nom' => $o['name'], 'ref' => $o['reference'], 'statut' => t(ORDER_STATUSES[$status])])));
     }
     flash('success', 'Commande mise à jour.');
-    redirect('/admin/commandes/' . $o['id']);
+    redirect('/tapmin/commandes/' . $o['id']);
 }
 
 /** Crée le compte client à partir de la commande (ou relie un compte existant) et envoie le lien d'accès. */
@@ -88,7 +88,7 @@ function admin_order_client(string $id): void
     $existing = !$created;
 
     flash('success', $existing ? 'Commande reliée au compte existant.' : 'Compte créé et lien d\'accès envoyé au client.');
-    redirect('/admin/commandes/' . $o['id']);
+    redirect('/tapmin/commandes/' . $o['id']);
 }
 
 /** Prépare le lien de paiement et l'envoie au client dans sa langue. */
@@ -99,11 +99,11 @@ function admin_order_payment(string $id): void
     if (!$o) abort(404);
     if ($o['paid_at']) {
         flash('error', 'Cette commande est déjà payée.');
-        redirect('/admin/commandes/' . $o['id']);
+        redirect('/tapmin/commandes/' . $o['id']);
     }
     if ($o['amount_cents'] === null || (int) $o['amount_cents'] < 50) {
         flash('error', 'Indiquez d\'abord le montant total de la commande.');
-        redirect('/admin/commandes/' . $o['id']);
+        redirect('/tapmin/commandes/' . $o['id']);
     }
     $token = $o['pay_token'] ?: bin2hex(random_bytes(16));
     q('UPDATE orders SET pay_token = ?, updated_at = ? WHERE id = ?', [$token, now(), $o['id']]);
@@ -117,7 +117,7 @@ function admin_order_payment(string $id): void
     } else {
         flash('success', 'Lien de paiement prêt : copiez-le ci-dessous.');
     }
-    redirect('/admin/commandes/' . $o['id']);
+    redirect('/tapmin/commandes/' . $o['id']);
 }
 
 /** Paiement reçu hors ligne (virement Interac, comptant…) : même suite qu'un paiement en ligne. */
@@ -128,7 +128,7 @@ function admin_order_mark_paid(string $id): void
     if (!$o) abort(404);
     if ($o['paid_at']) {
         flash('error', 'Cette commande est déjà payée.');
-        redirect('/admin/commandes/' . $o['id']);
+        redirect('/tapmin/commandes/' . $o['id']);
     }
     $amount = input('amount', 12);
     if ($amount !== '') {
@@ -137,12 +137,12 @@ function admin_order_mark_paid(string $id): void
     }
     if ($o['amount_cents'] === null) {
         flash('error', 'Indiquez le montant reçu.');
-        redirect('/admin/commandes/' . $o['id']);
+        redirect('/tapmin/commandes/' . $o['id']);
     }
     $how = input('method', 30) ?: 'Autre';
     order_mark_paid($o, 'manuel : ' . $how, 'service');
     flash('success', 'Paiement enregistré. Le client a reçu son reçu' . ($o['user_id'] ? '.' : ' et son lien d\'accès à son espace.'));
-    redirect('/admin/commandes/' . $o['id']);
+    redirect('/tapmin/commandes/' . $o['id']);
 }
 
 function admin_order_file(string $id): void
@@ -190,7 +190,7 @@ function admin_cards_generate(): void
     }
     db()->commit();
     flash('success', "$n code(s) de carte créés. Exportez le CSV pour l'encodage NFC et l'impression des QR.");
-    redirect('/admin/cartes?statut=stock');
+    redirect('/tapmin/cartes?statut=stock');
 }
 
 function admin_card_save(string $id): void
@@ -205,7 +205,7 @@ function admin_card_save(string $id): void
         $profileId = scalar('SELECT id FROM profiles WHERE slug = ?', [$slug]);
         if (!$profileId) {
             flash('error', "Aucun profil « $slug ».");
-            redirect('/admin/cartes');
+            redirect('/tapmin/cartes');
         }
     }
     $status = input('status', 10);
@@ -220,7 +220,7 @@ function admin_card_save(string $id): void
         $status === 'active' ? now() : null, $card['id'],
     ]);
     flash('success', "Carte {$card['code']} mise à jour.");
-    redirect('/admin/cartes' . (isset($_POST['back']) ? '?statut=' . urlencode((string) $_POST['back']) : ''));
+    redirect('/tapmin/cartes' . (isset($_POST['back']) ? '?statut=' . urlencode((string) $_POST['back']) : ''));
 }
 
 function admin_cards_export(): void
@@ -313,7 +313,7 @@ function admin_client_plan(string $id): void
         $msg .= ' Attention : un abonnement Stripe est actif pour ce client, à gérer aussi dans Stripe.';
     }
     flash('success', $msg);
-    redirect('/admin/clients');
+    redirect('/tapmin/clients');
 }
 
 /** Activer / désactiver un client : profil masqué, cartes inopérantes, connexion bloquée. Rien n'est supprimé. */
@@ -326,7 +326,7 @@ function admin_client_toggle(string $id): void
     flash('success', $u['is_active']
         ? "{$u['name']} est désactivé : son profil et ses cartes ne s'ouvrent plus. Rien n'est supprimé."
         : "{$u['name']} est réactivé.");
-    redirect('/admin/clients');
+    redirect('/tapmin/clients');
 }
 
 /** « Gérer le profil » : l'admin ouvre l'espace du client pour faire les modifications (forfait Essentiel). */
@@ -350,7 +350,7 @@ function admin_stop_managing(): void
     unset($_SESSION['impersonator']);
     session_regenerate_id(true);
     $_SESSION['uid'] = $adminId;
-    redirect('/admin/clients');
+    redirect('/tapmin/clients');
 }
 
 /** Création manuelle d'un client (ex. : migration des clients de l'ancien site), sans commande. */
@@ -368,12 +368,12 @@ function admin_client_create(): void
     if ($name === '' || !valid_email($email)) {
         flash('error', 'Indiquez un nom et un courriel valide.');
         with_old($_POST);
-        redirect('/admin/clients');
+        redirect('/tapmin/clients');
     }
     if (scalar('SELECT id FROM users WHERE email = ?', [$email]) !== null) {
         flash('error', "Un compte existe déjà pour $email.");
         with_old($_POST);
-        redirect('/admin/clients');
+        redirect('/tapmin/clients');
     }
 
     [$userId] = create_client($name, $email);
@@ -398,7 +398,7 @@ function admin_client_create(): void
         $msg .= " Lien d'accès envoyé.";
     }
     flash('success', $msg);
-    redirect('/admin/clients');
+    redirect('/tapmin/clients');
 }
 
 function admin_client_reset_link(string $id): void
@@ -410,5 +410,5 @@ function admin_client_reset_link(string $id): void
     in_lang($u['lang'], fn() => send_mail($u['email'], t('Accès à votre espace EliteTap'),
         t("Bonjour {nom},\n\nVoici un lien pour choisir votre mot de passe (valable 72 heures) :\n{lien}\n\nL'équipe EliteTap\n", ['nom' => $u['name'], 'lien' => $link])));
     flash('success', "Lien d'accès envoyé à {$u['email']}.");
-    redirect('/admin/clients');
+    redirect('/tapmin/clients');
 }

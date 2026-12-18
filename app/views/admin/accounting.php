@@ -14,14 +14,14 @@ $recvTotal = array_sum(array_map(fn($o) => (int) $o['amount_cents'], $receivable
     <h1>Comptabilité</h1>
     <p class="muted">Ventes encaissées du <strong><?= date('d/m/Y', strtotime($from)) ?></strong> au <strong><?= date('d/m/Y', strtotime($to)) ?></strong>, selon la date de paiement.</p>
   </div>
-  <a class="btn btn-primary" href="/admin/comptabilite/export.csv?<?= e($qs) ?>">Exporter (CSV)</a>
+  <a class="btn btn-primary" href="/tapmin/comptabilite/export.csv?<?= e($qs) ?>">Exporter (CSV)</a>
 </div>
 
 <div class="period-bar">
   <nav class="tabs" aria-label="Période">
-    <?php foreach ($presets as $k => $l): ?><a href="/admin/comptabilite?p=<?= $k ?>"<?= $preset === $k ? ' aria-current="true"' : '' ?>><?= e($l) ?></a><?php endforeach; ?>
+    <?php foreach ($presets as $k => $l): ?><a href="/tapmin/comptabilite?p=<?= $k ?>"<?= $preset === $k ? ' aria-current="true"' : '' ?>><?= e($l) ?></a><?php endforeach; ?>
   </nav>
-  <form method="get" action="/admin/comptabilite" class="search period-form">
+  <form method="get" action="/tapmin/comptabilite" class="search period-form">
     <input type="hidden" name="p" value="perso">
     <label>Du <input type="date" name="du" value="<?= e($from) ?>"></label>
     <label>au <input type="date" name="au" value="<?= e($to) ?>"></label>
@@ -84,7 +84,7 @@ $recvTotal = array_sum(array_map(fn($o) => (int) $o['amount_cents'], $receivable
       <?php foreach ($orders as $o): $s = $o['split']; ?>
         <tr>
           <td class="small"><?= date('d/m/Y', strtotime($o['paid_at'])) ?></td>
-          <td><a href="/admin/commandes/<?= (int) $o['id'] ?>"><?= e($o['reference']) ?></a><br><span class="muted small"><?= e($o['card_type']) ?> × <?= (int) $o['quantity'] ?></span></td>
+          <td><a href="/tapmin/commandes/<?= (int) $o['id'] ?>"><?= e($o['reference']) ?></a><br><span class="muted small"><?= e($o['card_type']) ?> × <?= (int) $o['quantity'] ?></span></td>
           <td><?= e($o['name']) ?><?= $o['company'] !== '' ? '<br><span class="muted small">' . e($o['company']) . '</span>' : '' ?></td>
           <td class="num"><?= money($s['sub']) ?><?= $s['estimated'] ? '<br><span class="muted small">estimé</span>' : '' ?></td>
           <?php if ($isQc): ?><td class="num"><?= money($s['tps']) ?></td><td class="num"><?= money($s['tvq']) ?></td><?php else: ?><td class="num"><?= money($s['tax']) ?></td><?php endif; ?>
@@ -108,7 +108,7 @@ $recvTotal = array_sum(array_map(fn($o) => (int) $o['amount_cents'], $receivable
     <tbody>
       <?php foreach ($receivable as $o): ?>
         <tr>
-          <td><a href="/admin/commandes/<?= (int) $o['id'] ?>"><?= e($o['reference']) ?></a></td>
+          <td><a href="/tapmin/commandes/<?= (int) $o['id'] ?>"><?= e($o['reference']) ?></a></td>
           <td><?= e($o['name']) ?><br><span class="muted small"><?= e($o['email']) ?></span></td>
           <td class="small"><?= date_fr($o['created_at']) ?></td>
           <td class="num strong"><?= money((int) $o['amount_cents']) ?></td>

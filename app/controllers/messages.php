@@ -16,7 +16,7 @@ function require_inbox(): void
 {
     if (!inbox_ready()) {
         flash('error', 'La messagerie a besoin de la migration 005 : exécutez database/migrations/005-messagerie.mysql.sql dans phpMyAdmin.');
-        redirect('/admin');
+        redirect('/tapmin');
     }
 }
 
@@ -88,7 +88,7 @@ function admin_message_reply(string $id): void
     $body = trim(input('body', 20000));
     if ($body === '') {
         flash('error', 'Écrivez votre réponse.');
-        redirect("/admin/messages/{$t['id']}#repondre");
+        redirect("/tapmin/messages/{$t['id']}#repondre");
     }
     $subject = input('subject', 200) ?: ('Re: ' . base_subject($t['subject']));
     $text = $body;
@@ -111,7 +111,7 @@ function admin_message_reply(string $id): void
     }
     flash($ok ? 'success' : 'error', $ok ? 'Réponse envoyée à ' . $t['contact_email'] . '.'
         : "L'envoi a échoué (voir Admin › Courriels). Votre texte est conservé dans la conversation.");
-    redirect($ok && isset($_POST['archive']) ? '/admin/messages' : "/admin/messages/{$t['id']}");
+    redirect($ok && isset($_POST['archive']) ? '/tapmin/messages' : "/tapmin/messages/{$t['id']}");
 }
 
 function admin_message_action(string $id): void
@@ -124,7 +124,7 @@ function admin_message_action(string $id): void
         case 'archive':
             q("UPDATE threads SET status = 'archived', unread = 0 WHERE id = ?", [$t['id']]);
             flash('success', 'Conversation archivée. Elle revient dans « Ouvertes » si le client répond.');
-            redirect('/admin/messages');
+            redirect('/tapmin/messages');
         case 'reopen':
         case 'notspam':
             q("UPDATE threads SET status = 'open' WHERE id = ?", [$t['id']]);
@@ -132,12 +132,12 @@ function admin_message_action(string $id): void
         case 'spam':
             q("UPDATE threads SET status = 'spam', unread = 0 WHERE id = ?", [$t['id']]);
             flash('success', 'Rangée dans « Robots et listes ».');
-            redirect('/admin/messages');
+            redirect('/tapmin/messages');
         case 'unread':
             q('UPDATE threads SET unread = 1 WHERE id = ?', [$t['id']]);
-            redirect('/admin/messages');
+            redirect('/tapmin/messages');
     }
-    redirect("/admin/messages/{$t['id']}");
+    redirect("/tapmin/messages/{$t['id']}");
 }
 
 /** Nouvelle conversation : depuis une commande (?commande=ID) ou vers une adresse. */
@@ -147,7 +147,7 @@ function admin_message_new(): void
     require_inbox();
     if ($oid = (int) ($_GET['commande'] ?? 0)) {
         $o = row('SELECT * FROM orders WHERE id = ?', [$oid]) ?? abort(404);
-        redirect('/admin/messages/' . order_thread_id($o) . '#repondre');
+        redirect('/tapmin/messages/' . order_thread_id($o) . '#repondre');
     }
     view('admin/message_new', ['title' => 'Nouveau message | Admin EliteTap', 'nav' => 'messages', 'user' => $user,
         'to' => strtolower(get_param('a', 190)), 'name' => get_param('nom', 120), 'signature' => setting('mail_signature', DEFAULT_SIGNATURE)], 'admin');
@@ -164,13 +164,13 @@ function admin_message_create(): void
     if (!valid_email($to) || $subject === '' || $body === '') {
         flash('error', 'Indiquez un courriel valide, un sujet et un message.');
         with_old(['to' => $to, 'name' => $name, 'subject' => $subject, 'body' => $body]);
-        redirect('/admin/messages/nouveau');
+        redirect('/tapmin/messages/nouveau');
     }
     $tid = thread_create($to, $name, $subject);
     $text = $body . (isset($_POST['signature']) ? "\n\n" . setting('mail_signature', DEFAULT_SIGNATURE) : '');
     $ok = thread_send($tid, $subject, $text, 'mail', (int) $admin['id']);
     flash($ok ? 'success' : 'error', $ok ? "Message envoyé à $to." : "L'envoi a échoué (voir Admin › Courriels).");
-    redirect("/admin/messages/$tid");
+    redirect("/tapmin/messages/$tid");
 }
 
 function admin_message_file(string $msgId, string $idx): void
@@ -204,10 +204,10 @@ function admin_presence(): void
             set_setting('away_until', null);
         }
     }
-    $back = (string) ($_SERVER['HTTP_REFERER'] ?? '/admin');
-    $path = parse_url($back, PHP_URL_PATH) ?: '/admin';
+    $back = (string) ($_SERVER['HTTP_REFERER'] ?? '/tapmin');
+    $path = parse_url($back, PHP_URL_PATH) ?: '/tapmin';
     $query = parse_url($back, PHP_URL_QUERY);
-    redirect(str_starts_with($path, '/admin') ? $path . ($query ? "?$query" : '') : '/admin');
+    redirect(str_starts_with($path, '/tapmin') ? $path . ($query ? "?$query" : '') : '/tapmin');
 }
 
 function admin_messages_settings(): void
@@ -256,5 +256,5 @@ function admin_messages_settings_save(): void
     set_setting('mail_signature', ($sig === '' || $sig === DEFAULT_SIGNATURE) ? null : $sig);
     foreach ($errors as $e) flash('error', $e);
     if (!$errors) flash('success', 'Réglages de la messagerie enregistrés.');
-    redirect('/admin/messages/reglages');
+    redirect('/tapmin/messages/reglages');
 }

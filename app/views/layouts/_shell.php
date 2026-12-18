@@ -56,7 +56,7 @@
     </nav>
     <div class="side-bottom">
       <?php if ($isAdminShell && staff_can($user ?? current_user(), 'service')): $pr = presence(); $pm = setting('presence_mode', 'auto'); ?>
-        <form method="post" action="/admin/presence" class="side-presence <?= $pr['online'] ? 'is-online' : 'is-away' ?>">
+        <form method="post" action="/tapmin/presence" class="side-presence <?= $pr['online'] ? 'is-online' : 'is-away' ?>">
           <?= csrf_field() ?>
           <span class="presence-now"><span class="presence-dot" aria-hidden="true"></span><strong><?= $pr['online'] ? 'En ligne' : 'Absent' ?></strong><span><?= e($pr['reason']) ?></span></span>
           <span class="presence-modes" role="group" aria-label="Présence">
@@ -72,7 +72,7 @@
           <strong><?= e(public_host()) ?>/u/<?= e($p['slug']) ?></strong>
         </a>
       <?php endif; ?>
-      <?php if ($isAdminShell && ($user['role'] ?? '') === 'admin'): ?><a class="side-switch" href="/compte"><?= te('Mon profil') ?></a><?php elseif (!$isAdminShell && ($user['role'] ?? '') === 'admin'): ?><a class="side-switch" href="/admin">Administration</a><?php endif; ?>
+      <?php if ($isAdminShell && ($user['role'] ?? '') === 'admin'): ?><a class="side-switch" href="/compte"><?= te('Mon profil') ?></a><?php elseif (!$isAdminShell && ($user['role'] ?? '') === 'admin'): ?><a class="side-switch" href="/tapmin">Administration</a><?php endif; ?>
       <?php if (!$isAdminShell): ?><a class="side-switch" href="<?= e(switch_lang_url()) ?>"><?= e(lang_switch_label()) ?></a><?php endif; ?>
       <form method="post" action="/deconnexion">
         <?= csrf_field() ?>

@@ -64,7 +64,7 @@ function admin_shipment_create(): void
     q('INSERT INTO shipment_events (shipment_id, status, note, notified, user_id, created_at) VALUES (?, ?, ?, 0, ?, ?)',
         [$id, 'a_preparer', 'Expédition créée', $user['id'], now()]);
     flash('success', 'Expédition créée : complétez l\'adresse et le suivi.');
-    redirect("/admin/livraisons/$id");
+    redirect("/tapmin/livraisons/$id");
 }
 
 function admin_shipment(string $id): void
@@ -86,24 +86,24 @@ function admin_shipment_save(string $id): void
         $status = input('status', 12);
         if (!isset(SHIP_STATUSES[$status])) {
             flash('error', 'Statut inconnu.');
-            redirect("/admin/livraisons/{$s['id']}");
+            redirect("/tapmin/livraisons/{$s['id']}");
         }
         if (in_array($status, ['expediee', 'en_transit'], true) && $s['tracking_number'] === null && !in_array($s['carrier'], ['main_propre', 'ramassage'], true)
             && !isset($_POST['sans_suivi'])) {
             flash('error', 'Indiquez le numéro de suivi avant d\'expédier (ou cochez « sans numéro de suivi »).');
-            redirect("/admin/livraisons/{$s['id']}#statut");
+            redirect("/tapmin/livraisons/{$s['id']}#statut");
         }
         $notify = isset($_POST['notify']);
         shipment_set_status($s, $status, input('note', 500), $notify, (int) $user['id']);
         flash('success', 'Statut : ' . SHIP_STATUSES[$status] . '.' . ($notify && in_array($status, SHIP_NOTIFY, true) ? ' Le client a été prévenu par courriel.' : ''));
-        redirect("/admin/livraisons/{$s['id']}");
+        redirect("/tapmin/livraisons/{$s['id']}");
     }
     // Détails : transporteur, suivi, adresse
     $carrier = isset(CARRIERS[input('carrier', 30)]) ? input('carrier', 30) : $s['carrier'];
     $url = input('tracking_url', 500);
     if ($url !== '' && !preg_match('#^https://#i', $url)) {
         flash('error', 'Le lien de suivi doit commencer par https://');
-        redirect("/admin/livraisons/{$s['id']}");
+        redirect("/tapmin/livraisons/{$s['id']}");
     }
     $est = input('estimated_at', 10);
     q('UPDATE shipments SET carrier = ?, tracking_number = ?, tracking_url = ?, recipient = ?, address = ?, city = ?, province = ?, postal_code = ?,
@@ -114,7 +114,7 @@ function admin_shipment_save(string $id): void
         input('notes', 2000), now(), $s['id'],
     ]);
     flash('success', 'Expédition enregistrée.');
-    redirect("/admin/livraisons/{$s['id']}");
+    redirect("/tapmin/livraisons/{$s['id']}");
 }
 
 /** Page publique de suivi (lien envoyé au client). */

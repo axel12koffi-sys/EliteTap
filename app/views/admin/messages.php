@@ -5,8 +5,8 @@
     <p class="muted">Courriels reçus sur <?= e(config('mail')['from']) ?> et demandes du site. Vos réponses partent de cette adresse.</p>
   </div>
   <div class="row-actions">
-    <a class="btn btn-light" href="/admin/messages/reglages">Présence et réponses auto</a>
-    <a class="btn btn-primary" href="/admin/messages/nouveau">Nouveau message</a>
+    <a class="btn btn-light" href="/tapmin/messages/reglages">Présence et réponses auto</a>
+    <a class="btn btn-primary" href="/tapmin/messages/nouveau">Nouveau message</a>
   </div>
 </div>
 
@@ -19,10 +19,10 @@
 <div class="page-head" style="align-items: center;">
   <nav class="tabs" aria-label="Filtrer les conversations">
     <?php foreach (THREAD_VIEWS as $k => $label): ?>
-      <a href="/admin/messages?vue=<?= $k ?>"<?= $vue === $k ? ' aria-current="true"' : '' ?>><?= e($label) ?> <span><?= $counts[$k] ?></span></a>
+      <a href="/tapmin/messages?vue=<?= $k ?>"<?= $vue === $k ? ' aria-current="true"' : '' ?>><?= e($label) ?> <span><?= $counts[$k] ?></span></a>
     <?php endforeach; ?>
   </nav>
-  <form method="get" action="/admin/messages" class="search">
+  <form method="get" action="/tapmin/messages" class="search">
     <input type="hidden" name="vue" value="<?= e($vue) ?>">
     <label class="visually-hidden" for="q">Rechercher</label>
     <input type="search" id="q" name="q" value="<?= e($search) ?>" placeholder="Nom, courriel, sujet, texte">
@@ -34,7 +34,7 @@
   <?php if (!$threads): ?>
     <p class="muted empty-row">Aucune conversation<?= $search !== '' ? ' pour cette recherche' : '' ?>.</p>
   <?php else: foreach ($threads as $t): ?>
-    <a class="thread-row<?= $t['unread'] ? ' is-unread' : '' ?>" href="/admin/messages/<?= (int) $t['id'] ?>">
+    <a class="thread-row<?= $t['unread'] ? ' is-unread' : '' ?>" href="/tapmin/messages/<?= (int) $t['id'] ?>">
       <span class="thread-who">
         <?php if ($t['unread']): ?><span class="unread-dot" aria-label="Non lu"></span><?php endif; ?>
         <?= e($t['contact_name'] ?: $t['contact_email']) ?>

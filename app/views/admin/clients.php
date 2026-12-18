@@ -9,7 +9,7 @@
 
 <nav class="tabs" aria-label="Filtrer">
   <?php foreach (['' => 'Tous', 'essentiel' => 'Essentiel', 'pro' => 'Pro', 'entreprise' => 'Entreprise', 'inactif' => 'Désactivés'] as $k => $label): ?>
-    <a href="/admin/clients<?= $k ? '?forfait=' . $k : '' ?>"<?= $filter === $k ? ' aria-current="true"' : '' ?>><?= $label ?></a>
+    <a href="/tapmin/clients<?= $k ? '?forfait=' . $k : '' ?>"<?= $filter === $k ? ' aria-current="true"' : '' ?>><?= $label ?></a>
   <?php endforeach; ?>
 </nav>
 
@@ -34,16 +34,16 @@
           <td class="small muted"><?= $c['last_login_at'] ? date_fr($c['last_login_at']) : 'Jamais' ?></td>
           <td>
             <div class="row-forms">
-              <form method="post" action="/admin/clients/<?= (int) $c['id'] ?>/gerer"><?= csrf_field() ?><button class="btn btn-primary btn-sm" type="submit">Gérer le profil</button></form>
-              <?php if (($user['role'] ?? '') === 'admin'): ?><a class="btn btn-light btn-sm" href="/admin/clients/<?= (int) $c['id'] ?>/design">Profil sur mesure</a><?php endif; ?>
-              <form method="post" action="/admin/clients/<?= (int) $c['id'] ?>/forfait" class="row-forms">
+              <form method="post" action="/tapmin/clients/<?= (int) $c['id'] ?>/gerer"><?= csrf_field() ?><button class="btn btn-primary btn-sm" type="submit">Gérer le profil</button></form>
+              <?php if (($user['role'] ?? '') === 'admin'): ?><a class="btn btn-light btn-sm" href="/tapmin/clients/<?= (int) $c['id'] ?>/design">Profil sur mesure</a><?php endif; ?>
+              <form method="post" action="/tapmin/clients/<?= (int) $c['id'] ?>/forfait" class="row-forms">
                 <?= csrf_field() ?>
                 <label class="visually-hidden" for="plan-<?= (int) $c['id'] ?>">Forfait de <?= e($c['name']) ?></label>
                 <select id="plan-<?= (int) $c['id'] ?>" name="plan"><?php foreach (PLANS as $k => $label): ?><option value="<?= $k ?>"<?= $c['plan'] === $k ? ' selected' : '' ?>><?= $label ?></option><?php endforeach; ?></select>
                 <button class="btn btn-light btn-sm" type="submit">OK</button>
               </form>
-              <form method="post" action="/admin/clients/<?= (int) $c['id'] ?>/statut"<?= $c['is_active'] ? ' data-confirm="Désactiver ' . e($c['name']) . ' ? Son profil et ses cartes ne s\'ouvriront plus."' : '' ?>><?= csrf_field() ?><button class="btn btn-light btn-sm<?= $c['is_active'] ? ' danger' : '' ?>" type="submit"><?= $c['is_active'] ? 'Désactiver' : 'Réactiver' ?></button></form>
-              <form method="post" action="/admin/clients/<?= (int) $c['id'] ?>/lien" data-confirm="Envoyer un lien d'accès à <?= e($c['email']) ?> ?"><?= csrf_field() ?><button class="btn btn-text btn-sm" type="submit">Renvoyer l'accès</button></form>
+              <form method="post" action="/tapmin/clients/<?= (int) $c['id'] ?>/statut"<?= $c['is_active'] ? ' data-confirm="Désactiver ' . e($c['name']) . ' ? Son profil et ses cartes ne s\'ouvriront plus."' : '' ?>><?= csrf_field() ?><button class="btn btn-light btn-sm<?= $c['is_active'] ? ' danger' : '' ?>" type="submit"><?= $c['is_active'] ? 'Désactiver' : 'Réactiver' ?></button></form>
+              <form method="post" action="/tapmin/clients/<?= (int) $c['id'] ?>/lien" data-confirm="Envoyer un lien d'accès à <?= e($c['email']) ?> ?"><?= csrf_field() ?><button class="btn btn-text btn-sm" type="submit">Renvoyer l'accès</button></form>
             </div>
           </td>
         </tr>
@@ -55,7 +55,7 @@
 
 <div class="panel">
   <h2 class="h2">Nouveau client</h2>
-  <form method="post" action="/admin/clients" class="form">
+  <form method="post" action="/tapmin/clients" class="form">
     <?= csrf_field() ?>
     <div class="grid-2">
       <label>Nom complet<input type="text" name="name" required maxlength="120" value="<?= e(old('name')) ?>"></label>
@@ -76,7 +76,7 @@
       </label>
       <label class="check"><input type="checkbox" name="send_access" value="1" checked> Envoyer au client son lien d'accès (72 h)</label>
     </div>
-    <?php if (!$stock): ?><p class="hint">Aucun code en stock : <a href="/admin/cartes">générez des codes</a> pour pouvoir en relier un.</p><?php endif; ?>
+    <?php if (!$stock): ?><p class="hint">Aucun code en stock : <a href="/tapmin/cartes">générez des codes</a> pour pouvoir en relier un.</p><?php endif; ?>
     <div><button class="btn btn-primary" type="submit">Créer le client</button></div>
   </form>
 </div>

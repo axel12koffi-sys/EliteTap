@@ -47,7 +47,7 @@ function admin_settings_save(): void
 
     foreach ($errors as $e) flash('error', $e);
     if (!$errors) flash('success', 'Réglages enregistrés.');
-    redirect('/admin/reglages');
+    redirect('/tapmin/reglages');
 }
 
 function admin_mail(): void
@@ -74,5 +74,5 @@ function admin_mail_test(): void
     flash($ok ? 'success' : 'error', $ok
         ? "Courriel de test envoyé à $to. Vérifiez la boîte de réception et les indésirables."
         : "L'envoi a échoué. Le détail de l'erreur est dans le journal ci-dessous.");
-    redirect('/admin/courriels');
+    redirect('/tapmin/courriels');
 }

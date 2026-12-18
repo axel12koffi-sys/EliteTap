@@ -10,16 +10,16 @@ $csrf = csrf_token();
 </div>
 
 <div class="live-layout" data-live="team" data-channel="<?= e($current) ?>" data-csrf="<?= e($csrf) ?>"
-     data-after="<?= $messages ? (int) end($messages)['id'] : 0 ?>" data-poll="/admin/equipe/chat/suivre" data-send="/admin/equipe/chat">
+     data-after="<?= $messages ? (int) end($messages)['id'] : 0 ?>" data-poll="/tapmin/equipe/chat/suivre" data-send="/tapmin/equipe/chat">
   <nav class="live-list" aria-label="Canaux">
     <span class="live-list-head">Canaux</span>
     <?php foreach ($channels as $k => $c): if ($c['type'] !== 'channel') continue; ?>
-      <a href="/admin/equipe/chat?c=<?= rawurlencode($k) ?>" data-key="<?= e($k) ?>"<?= $k === $current ? ' aria-current="page"' : '' ?>>
+      <a href="/tapmin/equipe/chat?c=<?= rawurlencode($k) ?>" data-key="<?= e($k) ?>"<?= $k === $current ? ' aria-current="page"' : '' ?>>
         <span># <?= e($c['label']) ?></span><span class="nav-count" data-count<?= empty($unread[$k]) ? ' hidden' : '' ?>><?= (int) ($unread[$k] ?? 0) ?></span></a>
     <?php endforeach; ?>
     <span class="live-list-head">Messages directs</span>
     <?php foreach ($channels as $k => $c): if ($c['type'] !== 'dm') continue; ?>
-      <a href="/admin/equipe/chat?c=<?= rawurlencode($k) ?>" data-key="<?= e($k) ?>"<?= $k === $current ? ' aria-current="page"' : '' ?>>
+      <a href="/tapmin/equipe/chat?c=<?= rawurlencode($k) ?>" data-key="<?= e($k) ?>"<?= $k === $current ? ' aria-current="page"' : '' ?>>
         <span><span class="member-dot<?= member_online($c['member']) ? ' is-on' : '' ?>" data-member="<?= (int) $c['member']['id'] ?>"></span><?= e($c['label']) ?></span>
         <span class="nav-count" data-count<?= empty($unread[$k]) ? ' hidden' : '' ?>><?= (int) ($unread[$k] ?? 0) ?></span></a>
     <?php endforeach; ?>
@@ -38,7 +38,7 @@ $csrf = csrf_token();
         </li>
       <?php endforeach; ?>
     </ol>
-    <form method="post" action="/admin/equipe/chat" class="live-compose" data-compose>
+    <form method="post" action="/tapmin/equipe/chat" class="live-compose" data-compose>
       <?= csrf_field() ?>
       <input type="hidden" name="c" value="<?= e($current) ?>">
       <label class="visually-hidden" for="body">Message</label>

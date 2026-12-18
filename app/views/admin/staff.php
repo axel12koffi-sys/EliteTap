@@ -18,7 +18,7 @@
                 <?php if (!$m['is_active']): ?><br><span class="status status-disabled">Désactivé</span><?php endif; ?></td>
               <td>
                 <?php if ($isStaff): ?>
-                  <form method="post" action="/admin/employes/<?= (int) $m['id'] ?>" class="services-form">
+                  <form method="post" action="/tapmin/employes/<?= (int) $m['id'] ?>" class="services-form">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="services">
                     <?php foreach (SERVICES as $k => $label): ?>
@@ -33,7 +33,7 @@
               <td class="small muted"><?= $m['last_seen_at'] ? date_fr($m['last_seen_at']) : ($m['last_login_at'] ? date_fr($m['last_login_at']) : 'Jamais connecté') ?></td>
               <td class="right">
                 <?php if ($isStaff): ?>
-                  <form method="post" action="/admin/employes/<?= (int) $m['id'] ?>" class="row-actions" style="justify-content: flex-end;">
+                  <form method="post" action="/tapmin/employes/<?= (int) $m['id'] ?>" class="row-actions" style="justify-content: flex-end;">
                     <?= csrf_field() ?>
                     <?php if (!$m['last_login_at']): ?><button class="btn btn-text btn-sm" name="action" value="invite">Renvoyer l'invitation</button><?php endif; ?>
                     <button class="btn btn-text btn-sm" name="action" value="toggle"><?= $m['is_active'] ? 'Désactiver' : 'Réactiver' ?></button>
@@ -48,7 +48,7 @@
   </div>
 
   <aside class="col-side">
-    <form method="post" action="/admin/employes" class="panel form">
+    <form method="post" action="/tapmin/employes" class="panel form">
       <?= csrf_field() ?>
       <h2 class="h2">Ajouter un employé</h2>
       <label>Nom<input type="text" name="name" required maxlength="120" value="<?= e(old('name')) ?>"></label>

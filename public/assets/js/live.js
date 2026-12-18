@@ -77,7 +77,7 @@
     if (!list.length) { var p = el('p', 'muted small', 'Aucune discussion pour l\'instant.'); p.setAttribute('data-none', ''); p.style.padding = '0 12px'; nav.appendChild(p); }
     list.forEach(function (s) {
       var a = el('a', 'chat-item is-' + s.status);
-      a.href = '/admin/chat?s=' + s.id; a.setAttribute('data-key', s.id);
+      a.href = '/tapmin/chat?s=' + s.id; a.setAttribute('data-key', s.id);
       if (String(s.id) === current) a.setAttribute('aria-current', 'page');
       var top = el('span', 'chat-item-top'); top.appendChild(el('strong', null, s.label)); top.appendChild(el('span', 'muted small', s.time));
       var tags = el('span', 'chat-item-tags'); tags.appendChild(el('span', 'chat-status', statusLabel[s.status]));

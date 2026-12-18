@@ -2,10 +2,10 @@
 $statusLabel = ['draft' => 'Brouillon', 'published' => 'En ligne', 'archived' => 'Archivée'];
 $hasCode = $current && trim((string) $current['html']) !== '';
 $isPdf = $current && $current['source_mime'] === 'application/pdf';
-$base = '/admin/clients/' . (int) $client['id'] . '/design';
+$base = '/tapmin/clients/' . (int) $client['id'] . '/design';
 $live = $p['custom_design_id'] ? (int) $p['custom_design_id'] : null;
 ?>
-<p class="crumb"><a href="/admin/clients">Clients</a> › <?= e($client['name']) ?></p>
+<p class="crumb"><a href="/tapmin/clients">Clients</a> › <?= e($client['name']) ?></p>
 <div class="page-head">
   <div>
     <h1>Profil sur mesure</h1>

@@ -91,7 +91,7 @@ function order_submit(string $ref, string $token): void
         "{$o['name']} a confirmé sa commande et souhaite régler avec le service client.\n\n"
         . "Carte : $type × $qty\n" . ($totals[2] !== null ? 'Total estimé : ' . money($totals[2]) . " taxes incluses\n" : "Prix : sur devis\n")
         . "Courriel : {$o['email']}\nTéléphone : {$o['phone']}\n\n"
-        . "Écrivez-lui pour convenir du paiement, puis « Marquer comme payée » dans l'admin :\n" . url('/admin/commandes/' . $o['id']) . "\n",
+        . "Écrivez-lui pour convenir du paiement, puis « Marquer comme payée » dans l'admin :\n" . url('/tapmin/commandes/' . $o['id']) . "\n",
         $o['email']);
     in_lang($o['lang'], fn() => send_mail($o['email'], t('Commande {ref} confirmée', ['ref' => $o['reference']]),
         t("Bonjour {nom},\n\nVotre commande est confirmée : {carte} × {qte}.\n\nNotre service client vous écrit dans les 24 h pour le paiement et votre épreuve de design.\n\nSuivre votre commande : {lien}\n\nL'équipe EliteTap\n",

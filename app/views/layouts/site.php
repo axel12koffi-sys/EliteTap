@@ -25,7 +25,7 @@ $isHome = $path === '/';
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="<?= te('Carte de visite NFC EliteTaP') ?>">
 <meta name="twitter:card" content="summary_large_image">
-<?php if (!is_indexable()): ?><meta name="robots" content="noindex, nofollow"><?php else: ?><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"><?php endif; ?>
+<?php if (!is_indexable()): ?><meta name="robots" content="noindex, nofollow"><?php elseif (!empty($noindex)): ?><meta name="robots" content="noindex, follow"><?php else: ?><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"><?php endif; ?>
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/svg+xml" href="<?= asset('img/favicon.svg') ?>">
 <link rel="icon" type="image/png" sizes="48x48" href="<?= asset('img/favicon-48.png') ?>">

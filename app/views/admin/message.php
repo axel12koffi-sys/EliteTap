@@ -3,13 +3,13 @@ $kinds = ['form' => 'Formulaire du site', 'chat' => 'Clavardage du site', 'auto'
 $fmtSize = fn(int $b) => $b > 1048576 ? number_format($b / 1048576, 1, ',', ' ') . ' Mo' : max(1, (int) round($b / 1024)) . ' Ko';
 $name = $t['contact_name'] ?: $t['contact_email'];
 ?>
-<p class="crumb"><a href="/admin/messages">Messages</a> › <?= e($name) ?></p>
+<p class="crumb"><a href="/tapmin/messages">Messages</a> › <?= e($name) ?></p>
 <div class="page-head">
   <div>
     <h1><?= e($t['subject']) ?></h1>
     <p class="muted"><?= e($name) ?> · <?= e($t['contact_email']) ?><?= $t['status'] === 'archived' ? ' · <strong>Archivée</strong>' : ($t['status'] === 'spam' ? ' · <strong>Robots et listes</strong>' : '') ?></p>
   </div>
-  <form method="post" action="/admin/messages/<?= (int) $t['id'] ?>/action" class="row-actions">
+  <form method="post" action="/tapmin/messages/<?= (int) $t['id'] ?>/action" class="row-actions">
     <?= csrf_field() ?>
     <?php if ($t['status'] === 'open'): ?>
       <button class="btn btn-light" name="action" value="archive">Archiver</button>
@@ -42,7 +42,7 @@ $name = $t['contact_name'] ?: $t['contact_email'];
           <?php if ($files): ?>
             <ul class="files">
               <?php foreach ($files as $i => $f): $viewable = preg_match('#^image/(png|jpe?g|gif|webp)$|^application/pdf$#', $f['type'] ?? ''); ?>
-                <li>📎 <a href="/admin/messages/piece/<?= (int) $m['id'] ?>/<?= $i ?><?= $viewable ? '?voir=1' : '' ?>"<?= $viewable ? ' target="_blank" rel="noopener"' : '' ?>><?= e($f['name']) ?></a> <span class="muted small"><?= $fmtSize((int) $f['size']) ?></span></li>
+                <li>📎 <a href="/tapmin/messages/piece/<?= (int) $m['id'] ?>/<?= $i ?><?= $viewable ? '?voir=1' : '' ?>"<?= $viewable ? ' target="_blank" rel="noopener"' : '' ?>><?= e($f['name']) ?></a> <span class="muted small"><?= $fmtSize((int) $f['size']) ?></span></li>
               <?php endforeach; ?>
             </ul>
           <?php endif; ?>
@@ -50,7 +50,7 @@ $name = $t['contact_name'] ?: $t['contact_email'];
       <?php endforeach; ?>
     </ol>
 
-    <form method="post" action="/admin/messages/<?= (int) $t['id'] ?>" class="panel form" id="repondre">
+    <form method="post" action="/tapmin/messages/<?= (int) $t['id'] ?>" class="panel form" id="repondre">
       <?= csrf_field() ?>
       <h2 class="h2">Répondre à <?= e($name) ?></h2>
       <label>Sujet<input type="text" name="subject" value="<?= e('Re: ' . base_subject($lastIn['subject'] ?? $t['subject'])) ?>" maxlength="200"></label>
@@ -70,7 +70,7 @@ $name = $t['contact_name'] ?: $t['contact_email'];
       <dl class="dl">
         <dt>Courriel</dt><dd><?= e($t['contact_email']) ?></dd>
         <dt>Langue</dt><dd><?= $t['lang'] === 'en' ? 'Anglais' : ($t['lang'] === 'fr' ? 'Français' : 'Non précisée') ?></dd>
-        <?php if ($client): ?><dt>Compte</dt><dd><?= e($client['name']) ?> · <?= e(PLANS[$client['plan']] ?? $client['plan']) ?><br><a href="/admin/clients?q=<?= rawurlencode($client['email']) ?>">Voir le client</a></dd><?php endif; ?>
+        <?php if ($client): ?><dt>Compte</dt><dd><?= e($client['name']) ?> · <?= e(PLANS[$client['plan']] ?? $client['plan']) ?><br><a href="/tapmin/clients?q=<?= rawurlencode($client['email']) ?>">Voir le client</a></dd><?php endif; ?>
       </dl>
     </div>
     <?php if ($order): ?>
@@ -79,14 +79,14 @@ $name = $t['contact_name'] ?: $t['contact_email'];
         <p><span class="badge badge-<?= e($order['status']) ?>"><?= e(ORDER_STATUSES[$order['status']] ?? $order['status']) ?></span>
           <?= $order['paid_at'] ? '<span class="status status-active">Payée</span>' : '' ?></p>
         <p class="small"><?= e($order['card_type']) ?> × <?= (int) $order['quantity'] ?><?= $order['amount_cents'] !== null ? ' · ' . money((int) $order['amount_cents']) : '' ?></p>
-        <p><a href="/admin/commandes/<?= (int) $order['id'] ?>">Ouvrir la commande</a></p>
+        <p><a href="/tapmin/commandes/<?= (int) $order['id'] ?>">Ouvrir la commande</a></p>
       </div>
     <?php endif; ?>
     <?php if ($others): ?>
       <div class="panel">
         <h2 class="h2">Autres conversations</h2>
         <ul class="plain-list">
-          <?php foreach ($others as $o): ?><li><a href="/admin/messages/<?= (int) $o['id'] ?>"><?= e($o['subject']) ?></a> <span class="muted small"><?= date_fr($o['last_message_at']) ?></span></li><?php endforeach; ?>
+          <?php foreach ($others as $o): ?><li><a href="/tapmin/messages/<?= (int) $o['id'] ?>"><?= e($o['subject']) ?></a> <span class="muted small"><?= date_fr($o['last_message_at']) ?></span></li><?php endforeach; ?>
         </ul>
       </div>
     <?php endif; ?>

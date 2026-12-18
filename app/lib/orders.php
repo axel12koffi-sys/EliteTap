@@ -48,7 +48,7 @@ function order_mark_paid(array $o, string $paymentRef, string $method): void
         [now(), $paymentRef, $method, 'devis', 'design', now(), $o['id']]);
     send_mail(notify_email(), "Paiement reçu : {$o['reference']} — " . money((int) $o['amount_cents']),
         "La commande {$o['reference']} ({$o['name']}) est payée (" . ($method === 'online' ? 'en ligne' : 'service client') . ").\n"
-        . "Elle passe à l'étape « Design en cours ».\n\n" . url('/admin/commandes/' . $o['id']) . "\n");
+        . "Elle passe à l'étape « Design en cours ».\n\n" . url('/tapmin/commandes/' . $o['id']) . "\n");
     in_lang($o['lang'], fn() => send_mail($o['email'], t('Paiement reçu — commande {ref}', ['ref' => $o['reference']]),
         t("Bonjour {nom},\n\nNous avons bien reçu votre paiement de {montant} pour la commande {ref}. Merci !\n\nNous vous tenons au courant de chaque étape de la production.\n\nL'équipe EliteTap\n",
             ['nom' => $o['name'], 'montant' => money((int) $o['amount_cents']), 'ref' => $o['reference']])));

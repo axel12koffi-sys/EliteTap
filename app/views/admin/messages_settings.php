@@ -4,7 +4,7 @@ $mode = setting('presence_mode', 'auto');
 $labels = ['autoreply_online_fr' => 'En ligne — français', 'autoreply_away_fr' => 'Absent — français',
            'autoreply_online_en' => 'En ligne — anglais', 'autoreply_away_en' => 'Absent — anglais'];
 ?>
-<p class="crumb"><a href="/admin/messages">Messages</a> › Présence et réponses automatiques</p>
+<p class="crumb"><a href="/tapmin/messages">Messages</a> › Présence et réponses automatiques</p>
 <div class="page-head">
   <div>
     <h1>Présence et réponses automatiques</h1>
@@ -12,7 +12,7 @@ $labels = ['autoreply_online_fr' => 'En ligne — français', 'autoreply_away_fr
   </div>
 </div>
 
-<form method="post" action="/admin/messages/reglages" class="form settings-form">
+<form method="post" action="/tapmin/messages/reglages" class="form settings-form">
   <?= csrf_field() ?>
   <div class="panel form">
     <h2 class="h2">Présence</h2>

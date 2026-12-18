@@ -1,6 +1,6 @@
 <div class="page-head">
   <div>
-    <p class="crumb"><a href="/admin/commandes">Commandes</a> /</p>
+    <p class="crumb"><a href="/tapmin/commandes">Commandes</a> /</p>
     <h1><?= e($o['reference']) ?> · <?= e($o['name']) ?></h1>
     <p class="muted">Reçue le <?= date_fr($o['created_at']) ?> · mise à jour le <?= date_fr($o['updated_at']) ?></p>
   </div>
@@ -12,11 +12,11 @@
     <div class="panel">
       <h2 class="h2">Demande</h2>
       <dl class="dl">
-        <dt>Courriel</dt><dd><?= e($o['email']) ?><br><a href="/admin/messages/nouveau?commande=<?= (int) $o['id'] ?>">Écrire au client</a></dd>
+        <dt>Courriel</dt><dd><?= e($o['email']) ?><br><a href="/tapmin/messages/nouveau?commande=<?= (int) $o['id'] ?>">Écrire au client</a></dd>
         <dt>Téléphone</dt><dd><?= $o['phone'] !== '' ? '<a href="tel:' . e(preg_replace('/[^0-9+]/', '', $o['phone'])) . '">' . e($o['phone']) . '</a> · <a href="https://wa.me/' . e(preg_replace('/\D/', '', $o['phone'])) . '" rel="noopener">WhatsApp</a>' : '—' ?></dd>
         <dt>Entreprise</dt><dd><?= e($o['company'] ?: '—') ?></dd>
         <dt>Carte</dt><dd><?= e($o['card_type']) ?> × <?= (int) $o['quantity'] ?></dd>
-        <dt>Fichier</dt><dd><?= $o['file_path'] ? '<a href="/admin/commandes/' . (int) $o['id'] . '/fichier">' . e($o['file_name']) . '</a>' : '—' ?></dd>
+        <dt>Fichier</dt><dd><?= $o['file_path'] ? '<a href="/tapmin/commandes/' . (int) $o['id'] . '/fichier">' . e($o['file_name']) . '</a>' : '—' ?></dd>
       </dl>
       <?php if ($o['message']): ?><div class="message"><?= nl2br(e($o['message'])) ?></div><?php endif; ?>
     </div>
@@ -24,7 +24,7 @@
     <div class="panel">
       <h2 class="h2">Cartes de la commande</h2>
       <?php if ($cards): ?>
-        <p style="margin-bottom: 12px;"><a class="btn btn-light btn-sm" href="/admin/cartes/qr?commande=<?= (int) $o['id'] ?>" target="_blank">QR codes de ces cartes</a></p>
+        <p style="margin-bottom: 12px;"><a class="btn btn-light btn-sm" href="/tapmin/cartes/qr?commande=<?= (int) $o['id'] ?>" target="_blank">QR codes de ces cartes</a></p>
         <table class="table">
           <thead><tr><th>Code</th><th>Matière</th><th>Statut</th><th>URL à encoder</th></tr></thead>
           <tbody>
@@ -46,14 +46,14 @@
         <?php if (!$shipments): ?>
           <p class="muted small"><?= $o['paid_at'] ? 'Aucune expédition pour l\'instant.' : 'La commande n\'est pas encore payée.' ?></p>
         <?php else: foreach ($shipments as $sh): ?>
-          <p><a href="/admin/livraisons/<?= (int) $sh['id'] ?>"><span class="ship-status ship-<?= e($sh['status']) ?>"><?= e(SHIP_STATUSES[$sh['status']]) ?></span></a>
+          <p><a href="/tapmin/livraisons/<?= (int) $sh['id'] ?>"><span class="ship-status ship-<?= e($sh['status']) ?>"><?= e(SHIP_STATUSES[$sh['status']]) ?></span></a>
             <span class="small"><?= e(carrier_label($sh['carrier'])) ?><?= $sh['tracking_number'] ? ' · <span class="mono">' . e($sh['tracking_number']) . '</span>' : '' ?></span></p>
         <?php endforeach; endif; ?>
-        <form method="post" action="/admin/livraisons"><?= csrf_field() ?><input type="hidden" name="order_id" value="<?= (int) $o['id'] ?>">
+        <form method="post" action="/tapmin/livraisons"><?= csrf_field() ?><input type="hidden" name="order_id" value="<?= (int) $o['id'] ?>">
           <button class="btn btn-light btn-sm" type="submit"><?= $shipments ? 'Ajouter un colis' : 'Créer l\'expédition' ?></button></form>
       </div>
     <?php endif; ?>
-    <form method="post" action="/admin/commandes/<?= (int) $o['id'] ?>" class="panel form">
+    <form method="post" action="/tapmin/commandes/<?= (int) $o['id'] ?>" class="panel form">
       <?= csrf_field() ?>
       <h2 class="h2">Suivi</h2>
       <label>Statut
@@ -69,7 +69,7 @@
           <?php foreach ($stock as $s): ?><option value="<?= (int) $s['id'] ?>"><?= e($s['code']) ?></option><?php endforeach; ?>
         </select>
       </label>
-      <?php if (!$stock): ?><p class="hint">Stock vide : <a href="/admin/cartes">générez des codes</a>.</p><?php endif; ?>
+      <?php if (!$stock): ?><p class="hint">Stock vide : <a href="/tapmin/cartes">générez des codes</a>.</p><?php endif; ?>
       <label>Notes internes<textarea name="admin_notes" rows="4"><?= e($o['admin_notes'] ?? '') ?></textarea></label>
       <button class="btn btn-primary btn-block" type="submit">Enregistrer</button>
     </form>
@@ -95,14 +95,14 @@
           <?php if ($o['pay_token']): $payLink = url('/payer/' . $o['reference'] . '/' . $o['pay_token']); ?>
             <label class="form" style="margin-top: 12px;"><span class="small">Lien de paiement à partager</span><input type="text" readonly value="<?= e($payLink) ?>" onclick="this.select()" class="cell-input mono"></label>
           <?php endif; ?>
-          <form method="post" action="/admin/commandes/<?= (int) $o['id'] ?>/paiement" class="row-actions">
+          <form method="post" action="/tapmin/commandes/<?= (int) $o['id'] ?>/paiement" class="row-actions">
             <?= csrf_field() ?>
             <button class="btn btn-primary" type="submit" name="send" value="1"><?= $o['pay_token'] ? 'Renvoyer le lien de paiement' : 'Envoyer le lien de paiement' ?></button>
             <?php if (!$o['pay_token']): ?><button class="btn btn-light" type="submit">Créer le lien seulement</button><?php endif; ?>
           </form>
         <?php endif; ?>
 
-        <form method="post" action="/admin/commandes/<?= (int) $o['id'] ?>/paye" class="form paid-form" data-confirm="Enregistrer ce paiement ? Le client recevra son reçu et l'accès à son espace.">
+        <form method="post" action="/tapmin/commandes/<?= (int) $o['id'] ?>/paye" class="form paid-form" data-confirm="Enregistrer ce paiement ? Le client recevra son reçu et l'accès à son espace.">
           <?= csrf_field() ?>
           <h3 class="h3-sm">Paiement reçu par le service client</h3>
           <div class="grid-2">
@@ -122,7 +122,7 @@
         <?php if ($client['slug']): ?><p><a href="/u/<?= e($client['slug']) ?>" target="_blank" rel="noopener"><?= e(public_host()) ?>/u/<?= e($client['slug']) ?></a></p><?php endif; ?>
       <?php else: ?>
         <p class="muted small"><?= $existing ? 'Un compte existe déjà pour ce courriel (' . e($existing['name']) . ').' : 'Créer le compte envoie au client un lien pour choisir son mot de passe (72 h). Les cartes liées sont activées sur son profil.' ?></p>
-        <form method="post" action="/admin/commandes/<?= (int) $o['id'] ?>/client">
+        <form method="post" action="/tapmin/commandes/<?= (int) $o['id'] ?>/client">
           <?= csrf_field() ?>
           <button class="btn btn-light btn-block" type="submit"><?= $existing ? 'Relier au compte existant' : 'Créer le compte client' ?></button>
         </form>

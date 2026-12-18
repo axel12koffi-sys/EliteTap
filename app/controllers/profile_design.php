@@ -7,7 +7,7 @@ function design_client(string $userId): array
 {
     if (!design_ready()) {
         flash('error', 'Le profil sur mesure a besoin de la migration 008 : exécutez database/migrations/008-profil-sur-mesure.mysql.sql dans phpMyAdmin.');
-        redirect('/admin/clients');
+        redirect('/tapmin/clients');
     }
     $u = row("SELECT * FROM users WHERE id = ? AND role = 'client'", [(int) $userId]) ?? abort(404);
     $p = row('SELECT * FROM profiles WHERE user_id = ?', [$u['id']]) ?? abort(404);
@@ -16,7 +16,7 @@ function design_client(string $userId): array
 
 function design_url(array $u, ?int $designId = null): string
 {
-    return '/admin/clients/' . $u['id'] . '/design' . ($designId ? '?v=' . $designId : '');
+    return '/tapmin/clients/' . $u['id'] . '/design' . ($designId ? '?v=' . $designId : '');
 }
 
 function admin_profile_design(string $userId): void
@@ -282,10 +282,10 @@ function account_design_request(): void
         $tid = thread_create($user['email'], $user['name'], 'Profil sur mesure : demande de modification', null, $user['lang'] ?? 'fr');
         thread_add_message($tid, ['direction' => 'in', 'kind' => 'form', 'from_email' => $user['email'], 'from_name' => $user['name'],
             'subject' => 'Profil sur mesure : demande de modification',
-            'body' => $msg . "\n\nProfil : " . url('/u/' . $p['slug']) . "\nModifier le design : " . url('/admin/clients/' . $user['id'] . '/design')]);
+            'body' => $msg . "\n\nProfil : " . url('/u/' . $p['slug']) . "\nModifier le design : " . url('/tapmin/clients/' . $user['id'] . '/design')]);
     }
     send_mail(notify_email(), 'Profil sur mesure : demande de ' . $user['name'],
-        $msg . "\n\nProfil : " . url('/u/' . $p['slug']) . "\nModifier le design : " . url('/admin/clients/' . $user['id'] . '/design') . "\n", $user['email']);
+        $msg . "\n\nProfil : " . url('/u/' . $p['slug']) . "\nModifier le design : " . url('/tapmin/clients/' . $user['id'] . '/design') . "\n", $user['email']);
     flash('success', t('Demande envoyée. Notre équipe vous répond rapidement.'));
     redirect('/compte#sur-mesure');
 }

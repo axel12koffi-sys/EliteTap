@@ -69,7 +69,7 @@ function chat_start(): void
             thread_add_message($tid, ['direction' => 'in', 'kind' => 'chat', 'from_email' => $email, 'from_name' => $name,
                 'subject' => 'Message laissé sur le site', 'body' => $message . "\n\n(Page : $page)"]);
             inbox_maybe_autoreply($tid, ['from_email' => $email, 'from_name' => $name, 'subject' => t('Votre message'), 'text' => $message]);
-            notify_new_chat($name ?: $email, $message, "/admin/messages/$tid", false);
+            notify_new_chat($name ?: $email, $message, "/tapmin/messages/$tid", false);
         }
         json_out(['ok' => true, 'mode' => 'offline']);
     }
@@ -82,7 +82,7 @@ function chat_start(): void
     // Personne n'est dans l'admin en ce moment : on prévient par courriel
     $seen = last_admin_activity();
     if (!$seen || $seen < time() - PRESENCE_ACTIVE_MINUTES * 60) {
-        notify_new_chat($name ?: 'Un visiteur', $message, '/admin/chat?s=' . $s['id'], true);
+        notify_new_chat($name ?: 'Un visiteur', $message, '/tapmin/chat?s=' . $s['id'], true);
     }
     json_out(['ok' => true, 'mode' => 'chat', 'token' => $token] + chat_state($s, 0));
 }
@@ -253,7 +253,7 @@ function admin_chat(): void
     $user = require_perm('service');
     if (!chat_ready()) {
         flash('error', 'Le clavardage a besoin de la migration 006 : exécutez database/migrations/006-equipe-clavardage-infolettre.mysql.sql dans phpMyAdmin.');
-        redirect('/admin/service');
+        redirect('/tapmin/service');
     }
     $sid = (int) ($_GET['s'] ?? 0);
     $current = $sid ? row('SELECT * FROM chat_sessions WHERE id = ?', [$sid]) : null;
@@ -301,7 +301,7 @@ function admin_chat_send(string $id): void
     if (wants_json()) {
         admin_chat_poll();
     }
-    redirect('/admin/chat?s=' . $s['id']);
+    redirect('/tapmin/chat?s=' . $s['id']);
 }
 
 function admin_chat_action(string $id): void
@@ -326,7 +326,7 @@ function admin_chat_action(string $id): void
             flash('success', 'Discussion terminée.' . ($s['visitor_email'] ? ' La transcription est dans Messages.' : ''));
             break;
     }
-    redirect('/admin/chat?s=' . $s['id']);
+    redirect('/tapmin/chat?s=' . $s['id']);
 }
 
 /* ------------------------------------------------------------------ */
@@ -378,5 +378,5 @@ function admin_newsletter_delete(string $id): void
     require_perm('newsletter');
     q('DELETE FROM newsletter_subscribers WHERE id = ?', [(int) $id]);
     flash('success', 'Abonné supprimé (ses données sont effacées).');
-    redirect('/admin/infolettre');
+    redirect('/tapmin/infolettre');
 }

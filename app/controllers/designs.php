@@ -81,7 +81,7 @@ function admin_designs_upload(): void
     if ($count) flash('success', "$count photo(s) ajoutée(s).");
     if ($errors) flash('error', "$errors fichier(s) ignoré(s) : formats acceptés JPG, PNG, WEBP, 15 Mo max.");
     if (!$count && !$errors) flash('error', 'Choisissez au moins une photo.');
-    redirect('/admin/designs');
+    redirect('/tapmin/designs');
 }
 
 /** Modifier, masquer, déplacer ou supprimer un design. */
@@ -110,5 +110,5 @@ function admin_design_save(string $id): void
             [input('title', 120), $material, isset($_POST['is_visible']) ? 1 : 0, $d['id']]);
         flash('success', 'Design mis à jour.');
     }
-    redirect('/admin/designs');
+    redirect('/tapmin/designs');
 }

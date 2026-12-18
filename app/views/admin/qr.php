@@ -28,7 +28,7 @@
 <main class="qr-page">
   <div class="qr-bar">
     <div>
-      <p class="crumb"><a href="/admin/cartes">Cartes NFC</a> /</p>
+      <p class="crumb"><a href="/tapmin/cartes">Cartes NFC</a> /</p>
       <h1 style="font-size: 26px; margin: 0;">QR codes · <?= count($cards) ?> carte(s)</h1>
       <p class="muted">Chaque QR ouvre la même URL que la puce NFC. Format SVG vectoriel, prêt pour l'imprimeur.</p>
     </div>

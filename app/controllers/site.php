@@ -9,7 +9,7 @@ function site_home(): void
 function site_thanks(): void
 {
     $ref = $_SESSION['last_order_ref'] ?? null;
-    view('site/thanks', ['title' => t('Demande reçue | EliteTap'), 'ref' => $ref], 'site');
+    view('site/thanks', ['title' => t('Demande reçue | EliteTap'), 'ref' => $ref, 'noindex' => true], 'site');
 }
 
 function site_privacy(): void
@@ -38,7 +38,7 @@ function site_robots(): void
     // Les profils publics (/u/) restent accessibles : ils portent eux-mêmes « noindex », que Google doit pouvoir lire.
     echo "User-agent: *\n"
         . "Allow: /\n"
-        . "Disallow: /admin\nDisallow: /compte\nDisallow: /connexion\nDisallow: /deconnexion\nDisallow: /mot-de-passe-oublie\n"
+        . "Disallow: /compte\nDisallow: /connexion\nDisallow: /deconnexion\nDisallow: /mot-de-passe-oublie\n"
         . "Disallow: /reinitialiser/\nDisallow: /commande/\nDisallow: /payer/\nDisallow: /paiement/\nDisallow: /suivi/\n"
         . "Disallow: /stripe/\nDisallow: /t/\nDisallow: /l/\nDisallow: /merci\nDisallow: /contacts/\n"
         . "\nSitemap: " . url('/sitemap.xml') . "\n";
@@ -196,7 +196,7 @@ function site_quote(): void
         . "Courriel : {$data['email']}\nTéléphone : {$data['phone']}\n"
         . "Carte : {$data['card_type']}\n$details\n\nMessage :\n{$data['message']}\n\n"
         . ($fileName ? "Fichier joint : $fileName\n\n" : '')
-        . 'Voir la commande : ' . url("/admin/commandes/$orderId") . "\n",
+        . 'Voir la commande : ' . url("/tapmin/commandes/$orderId") . "\n",
         $data['email']
     );
 

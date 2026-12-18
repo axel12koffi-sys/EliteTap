@@ -1,6 +1,6 @@
 <div class="page-head">
   <h1>Commandes</h1>
-  <form method="get" action="/admin/commandes" class="search">
+  <form method="get" action="/tapmin/commandes" class="search">
     <?php if ($status): ?><input type="hidden" name="statut" value="<?= e($status) ?>"><?php endif; ?>
     <label class="visually-hidden" for="q">Rechercher</label>
     <input type="search" id="q" name="q" value="<?= e($search) ?>" placeholder="Client, courriel, référence">
@@ -9,9 +9,9 @@
 </div>
 
 <nav class="tabs" aria-label="Filtrer par statut">
-  <a href="/admin/commandes"<?= $status === '' ? ' aria-current="true"' : '' ?>>Toutes <span><?= $counts[''] ?? 0 ?></span></a>
+  <a href="/tapmin/commandes"<?= $status === '' ? ' aria-current="true"' : '' ?>>Toutes <span><?= $counts[''] ?? 0 ?></span></a>
   <?php foreach (ORDER_STATUSES as $k => $label): ?>
-    <a href="/admin/commandes?statut=<?= $k ?>"<?= $status === $k ? ' aria-current="true"' : '' ?>><?= e($label) ?> <span><?= $counts[$k] ?? 0 ?></span></a>
+    <a href="/tapmin/commandes?statut=<?= $k ?>"<?= $status === $k ? ' aria-current="true"' : '' ?>><?= e($label) ?> <span><?= $counts[$k] ?? 0 ?></span></a>
   <?php endforeach; ?>
 </nav>
 
@@ -32,7 +32,7 @@
           <td><span class="badge badge-<?= e($o['status']) ?>"><?= e(ORDER_STATUSES[$o['status']] ?? $o['status']) ?></span>
             <?php if (!$o['paid_at'] && $o['payment_method'] === 'service'): ?><br><span class="muted small">Service client</span><?php elseif (!$o['confirmed_at'] && !$o['paid_at']): ?><br><span class="muted small">Non confirmée</span><?php endif; ?></td>
           <td class="small muted"><?= date_fr($o['created_at']) ?></td>
-          <td class="right"><a href="/admin/commandes/<?= (int) $o['id'] ?>">Ouvrir</a></td>
+          <td class="right"><a href="/tapmin/commandes/<?= (int) $o['id'] ?>">Ouvrir</a></td>
         </tr>
       <?php endforeach; ?>
     </tbody>

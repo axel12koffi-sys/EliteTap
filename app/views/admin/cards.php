@@ -4,14 +4,14 @@
     <p class="muted">Chaque code devient l'URL encodée dans la puce et le QR : <span class="mono"><?= e(url('/t/')) ?>CODE</span>. Une carte peut être réassignée sans être reprogrammée.</p>
   </div>
   <div class="head-actions">
-    <a class="btn btn-light" href="/admin/cartes/qr?statut=<?= e($filter ?: 'all') ?>" target="_blank">QR codes</a>
-    <a class="btn btn-light" href="/admin/cartes/export.csv?statut=<?= e($filter ?: 'all') ?>">Exporter CSV</a>
+    <a class="btn btn-light" href="/tapmin/cartes/qr?statut=<?= e($filter ?: 'all') ?>" target="_blank">QR codes</a>
+    <a class="btn btn-light" href="/tapmin/cartes/export.csv?statut=<?= e($filter ?: 'all') ?>">Exporter CSV</a>
   </div>
 </div>
 
 <div class="panel">
   <h2 class="h2">Générer des codes</h2>
-  <form method="post" action="/admin/cartes" class="form inline-form">
+  <form method="post" action="/tapmin/cartes" class="form inline-form">
     <?= csrf_field() ?>
     <label>Nombre<input type="number" name="count" min="1" max="500" value="10" required></label>
     <label>Matière
@@ -23,7 +23,7 @@
 
 <nav class="tabs" aria-label="Filtrer">
   <?php foreach (['' => 'Toutes', 'stock' => 'En stock', 'active' => 'Actives', 'disabled' => 'Désactivées'] as $k => $label): ?>
-    <a href="/admin/cartes<?= $k ? '?statut=' . $k : '' ?>"<?= $filter === $k ? ' aria-current="true"' : '' ?>><?= $label ?></a>
+    <a href="/tapmin/cartes<?= $k ? '?statut=' . $k : '' ?>"<?= $filter === $k ? ' aria-current="true"' : '' ?>><?= $label ?></a>
   <?php endforeach; ?>
 </nav>
 
@@ -38,7 +38,7 @@
         <tr>
           <td class="mono strong"><?= e($c['code']) ?></td>
           <td><?= e($c['material']) ?></td>
-          <td><?= $c['reference'] ? '<a href="/admin/commandes/' . (int) $c['order_id'] . '">' . e($c['reference']) . '</a>' : '—' ?></td>
+          <td><?= $c['reference'] ? '<a href="/tapmin/commandes/' . (int) $c['order_id'] . '">' . e($c['reference']) . '</a>' : '—' ?></td>
           <td class="num"><?= (int) $c['taps'] ?></td>
           <td><input form="<?= $fid ?>" type="text" name="slug" value="<?= e($c['slug'] ?? '') ?>" placeholder="adresse-du-profil" aria-label="Profil de la carte <?= e($c['code']) ?>" class="cell-input"></td>
           <td><input form="<?= $fid ?>" type="text" name="nfc_uid" value="<?= e($c['nfc_uid'] ?? '') ?>" placeholder="04:A2:…" aria-label="UID NFC de la carte <?= e($c['code']) ?>" class="cell-input mono"></td>
@@ -48,7 +48,7 @@
             </select>
           </td>
           <td class="right">
-            <form id="<?= $fid ?>" method="post" action="/admin/cartes/<?= (int) $c['id'] ?>"><?= csrf_field() ?><input type="hidden" name="back" value="<?= e($filter) ?>"><button class="btn btn-light btn-sm" type="submit">Enregistrer</button></form>
+            <form id="<?= $fid ?>" method="post" action="/tapmin/cartes/<?= (int) $c['id'] ?>"><?= csrf_field() ?><input type="hidden" name="back" value="<?= e($filter) ?>"><button class="btn btn-light btn-sm" type="submit">Enregistrer</button></form>
           </td>
         </tr>
       <?php endforeach; ?>

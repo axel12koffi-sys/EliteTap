@@ -41,19 +41,19 @@ function admin_staff_create(): void
     if ($name === '' || !valid_email($email)) {
         flash('error', 'Indiquez le nom et un courriel valide.');
         with_old(['name' => $name, 'email' => $email]);
-        redirect('/admin/employes');
+        redirect('/tapmin/employes');
     }
     if ($services === '') {
         flash('error', 'Choisissez au moins un service.');
         with_old(['name' => $name, 'email' => $email]);
-        redirect('/admin/employes');
+        redirect('/tapmin/employes');
     }
     $existing = row('SELECT id, role FROM users WHERE email = ?', [$email]);
     if ($existing) {
         flash('error', $existing['role'] === 'client'
             ? 'Ce courriel appartient déjà à un compte client. Utilisez une autre adresse (ex. son courriel professionnel).'
             : 'Ce courriel fait déjà partie de l\'équipe.');
-        redirect('/admin/employes');
+        redirect('/tapmin/employes');
     }
     q('INSERT INTO users (email, password_hash, name, role, services, lang, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [
         $email, password_hash(random_code(24), PASSWORD_DEFAULT), $name, 'staff', $services, 'fr', now(),
@@ -62,7 +62,7 @@ function admin_staff_create(): void
     $ok = send_staff_invite($u);
     flash($ok ? 'success' : 'error', $ok ? "$name a été ajouté. Il a reçu un lien pour choisir son mot de passe."
         : "$name a été ajouté, mais l'invitation n'est pas partie (voir Courriels). Renvoyez-la depuis la liste.");
-    redirect('/admin/employes');
+    redirect('/tapmin/employes');
 }
 
 function admin_staff_save(string $id): void
@@ -88,7 +88,7 @@ function admin_staff_save(string $id): void
             flash($ok ? 'success' : 'error', $ok ? "Lien d'accès renvoyé à {$u['email']}." : 'L\'envoi a échoué (voir Courriels).');
             break;
     }
-    redirect('/admin/employes');
+    redirect('/tapmin/employes');
 }
 
 /* ------------------------------------------------------------------ */
@@ -204,7 +204,7 @@ function team_chat_send(): void
     if (wants_json()) {
         team_chat_poll();
     }
-    redirect('/admin/equipe/chat?c=' . rawurlencode($c));
+    redirect('/tapmin/equipe/chat?c=' . rawurlencode($c));
 }
 
 function team_chat_poll(): void

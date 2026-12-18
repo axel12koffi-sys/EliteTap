@@ -65,11 +65,11 @@ function require_perm(string $perm): array
 function staff_home(array $u): string
 {
     if ($u['role'] === 'admin') {
-        return '/admin';
+        return '/tapmin';
     }
     $s = user_services($u);
-    return in_array('service', $s, true) ? '/admin/service' : (in_array('compta', $s, true) ? '/admin/comptabilite'
-        : (in_array('livraison', $s, true) ? '/admin/livraisons' : '/admin/equipe/chat'));
+    return in_array('service', $s, true) ? '/tapmin/service' : (in_array('compta', $s, true) ? '/tapmin/comptabilite'
+        : (in_array('livraison', $s, true) ? '/tapmin/livraisons' : '/tapmin/equipe/chat'));
 }
 
 /** Membres actifs de l'équipe (pour l'affectation, le clavardage interne). */
@@ -138,6 +138,6 @@ function require_team_ready(array $u): void
 {
     if (!team_ready()) {
         flash('error', 'Cette page a besoin de la migration 006 : exécutez database/migrations/006-equipe-clavardage-infolettre.mysql.sql dans phpMyAdmin.');
-        redirect(($u['role'] ?? '') === 'admin' ? '/admin' : '/connexion');
+        redirect(($u['role'] ?? '') === 'admin' ? '/tapmin' : '/connexion');
     }
 }

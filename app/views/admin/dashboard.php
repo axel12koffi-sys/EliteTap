@@ -7,10 +7,10 @@ $tapMax = max(1, ...array_values($taps));
 $tapTotal = array_sum($taps);
 $funMax = max(1, ...array_values($funnel));
 $todoItems = array_filter([
-    $todo['service'] ? [$todo['service'] . ' commande(s) à régler avec le service client', '/admin/commandes?statut=devis'] : null,
-    $todo['paid_no_card'] ? [$todo['paid_no_card'] . ' commande(s) payée(s) sans carte liée', '/admin/commandes?statut=design'] : null,
-    $todo['unconfirmed'] ? [$todo['unconfirmed'] . ' demande(s) non confirmée(s) depuis plus de 48 h', '/admin/commandes?statut=devis'] : null,
-    $todo['mail_failed'] ? [$todo['mail_failed'] . ' courriel(s) en échec cette semaine', '/admin/courriels'] : null,
+    $todo['service'] ? [$todo['service'] . ' commande(s) à régler avec le service client', '/tapmin/commandes?statut=devis'] : null,
+    $todo['paid_no_card'] ? [$todo['paid_no_card'] . ' commande(s) payée(s) sans carte liée', '/tapmin/commandes?statut=design'] : null,
+    $todo['unconfirmed'] ? [$todo['unconfirmed'] . ' demande(s) non confirmée(s) depuis plus de 48 h', '/tapmin/commandes?statut=devis'] : null,
+    $todo['mail_failed'] ? [$todo['mail_failed'] . ' courriel(s) en échec cette semaine', '/tapmin/courriels'] : null,
 ]);
 ?>
 <div class="page-head">
@@ -40,7 +40,7 @@ $todoItems = array_filter([
   </div>
   <div class="kpi">
     <span>Revenu récurrent (MRR)</span><strong><?= $mrr === null ? '—' : money($mrr) ?></strong>
-    <em><?= $proPrice === null ? '<a href="/admin/reglages">Indiquez le prix du Pro</a>' : $proCount . ' abonné(s) Pro × ' . money((int) $proPrice) ?></em>
+    <em><?= $proPrice === null ? '<a href="/tapmin/reglages">Indiquez le prix du Pro</a>' : $proCount . ' abonné(s) Pro × ' . money((int) $proPrice) ?></em>
   </div>
   <div class="kpi">
     <span>Rétention à 6 mois</span><strong><?= $fmtPct($retention[6]['pct']) ?></strong>

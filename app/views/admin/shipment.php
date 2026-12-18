@@ -3,11 +3,11 @@ $link = tracking_link($s);
 $noTracking = in_array($s['carrier'], ['main_propre', 'ramassage'], true);
 $order = array_keys(SHIP_STATUSES);
 ?>
-<p class="crumb"><a href="/admin/livraisons">Livraisons</a> › <?= e($o['reference']) ?></p>
+<p class="crumb"><a href="/tapmin/livraisons">Livraisons</a> › <?= e($o['reference']) ?></p>
 <div class="page-head">
   <div>
     <h1>Livraison <?= e($o['reference']) ?></h1>
-    <p class="muted"><?= e($o['name']) ?><?= $o['company'] !== '' ? ' · ' . e($o['company']) : '' ?> · <?= e($o['card_type']) ?> × <?= (int) $o['quantity'] ?> · <a href="/admin/commandes/<?= (int) $o['id'] ?>">Ouvrir la commande</a></p>
+    <p class="muted"><?= e($o['name']) ?><?= $o['company'] !== '' ? ' · ' . e($o['company']) : '' ?> · <?= e($o['card_type']) ?> × <?= (int) $o['quantity'] ?> · <a href="/tapmin/commandes/<?= (int) $o['id'] ?>">Ouvrir la commande</a></p>
   </div>
   <span class="ship-status ship-<?= e($s['status']) ?> ship-status-lg"><?= e(SHIP_STATUSES[$s['status']]) ?></span>
 </div>
@@ -20,7 +20,7 @@ $order = array_keys(SHIP_STATUSES);
 
 <div class="cols">
   <div class="col-main">
-    <form method="post" action="/admin/livraisons/<?= (int) $s['id'] ?>" class="panel form" id="statut">
+    <form method="post" action="/tapmin/livraisons/<?= (int) $s['id'] ?>" class="panel form" id="statut">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="status">
       <h2 class="h2">Changer le statut</h2>
@@ -36,7 +36,7 @@ $order = array_keys(SHIP_STATUSES);
       <div><button class="btn btn-primary" type="submit">Enregistrer le statut</button></div>
     </form>
 
-    <form method="post" action="/admin/livraisons/<?= (int) $s['id'] ?>" class="panel form">
+    <form method="post" action="/tapmin/livraisons/<?= (int) $s['id'] ?>" class="panel form">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="details">
       <h2 class="h2">Transporteur et suivi</h2>
@@ -90,10 +90,10 @@ $order = array_keys(SHIP_STATUSES);
     <?php if ($others): ?>
       <div class="panel">
         <h2 class="h2">Autres colis de la commande</h2>
-        <ul class="plain-list"><?php foreach ($others as $x): ?><li><a href="/admin/livraisons/<?= (int) $x['id'] ?>"><?= e(SHIP_STATUSES[$x['status']]) ?></a> <span class="mono small"><?= e($x['tracking_number'] ?? '') ?></span></li><?php endforeach; ?></ul>
+        <ul class="plain-list"><?php foreach ($others as $x): ?><li><a href="/tapmin/livraisons/<?= (int) $x['id'] ?>"><?= e(SHIP_STATUSES[$x['status']]) ?></a> <span class="mono small"><?= e($x['tracking_number'] ?? '') ?></span></li><?php endforeach; ?></ul>
       </div>
     <?php endif; ?>
-    <form method="post" action="/admin/livraisons" class="panel">
+    <form method="post" action="/tapmin/livraisons" class="panel">
       <?= csrf_field() ?>
       <input type="hidden" name="order_id" value="<?= (int) $o['id'] ?>">
       <p class="small muted">Commande envoyée en plusieurs fois ?</p>

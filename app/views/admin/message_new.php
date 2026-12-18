@@ -1,6 +1,6 @@
-<p class="crumb"><a href="/admin/messages">Messages</a> › Nouveau message</p>
+<p class="crumb"><a href="/tapmin/messages">Messages</a> › Nouveau message</p>
 <div class="page-head"><h1>Nouveau message</h1></div>
-<form method="post" action="/admin/messages/nouveau" class="panel form narrow-panel">
+<form method="post" action="/tapmin/messages/nouveau" class="panel form narrow-panel">
   <?= csrf_field() ?>
   <div class="grid-2">
     <label>Courriel du destinataire<input type="email" name="to" required value="<?= e(old('to', $to)) ?>"></label>

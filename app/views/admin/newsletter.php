@@ -4,13 +4,13 @@
     <h1>Infolettre</h1>
     <p class="muted">Inscriptions avec double confirmation par courriel. Le texte du consentement et sa date sont conservés (LCAP, Loi 25). <?= $month ?> nouvel(s) abonné(s) confirmé(s) en 30 jours.</p>
   </div>
-  <a class="btn btn-primary" href="/admin/infolettre/export.csv">Exporter les abonnés confirmés (CSV)</a>
+  <a class="btn btn-primary" href="/tapmin/infolettre/export.csv">Exporter les abonnés confirmés (CSV)</a>
 </div>
 <div class="page-head" style="align-items: center;">
   <nav class="tabs" aria-label="Statut">
-    <?php foreach ($labels as $k => $l): ?><a href="/admin/infolettre?statut=<?= $k ?>"<?= $status === $k ? ' aria-current="true"' : '' ?>><?= e($l) ?> <span><?= $counts[$k] ?? 0 ?></span></a><?php endforeach; ?>
+    <?php foreach ($labels as $k => $l): ?><a href="/tapmin/infolettre?statut=<?= $k ?>"<?= $status === $k ? ' aria-current="true"' : '' ?>><?= e($l) ?> <span><?= $counts[$k] ?? 0 ?></span></a><?php endforeach; ?>
   </nav>
-  <form method="get" action="/admin/infolettre" class="search">
+  <form method="get" action="/tapmin/infolettre" class="search">
     <input type="hidden" name="statut" value="<?= e($status) ?>">
     <label class="visually-hidden" for="q">Rechercher</label>
     <input type="search" id="q" name="q" value="<?= e($search) ?>" placeholder="Courriel ou nom">
@@ -31,7 +31,7 @@
           <td class="small"><?= strtoupper(e($s['lang'])) ?></td>
           <td class="small muted"><?= date_fr($s['consented_at']) ?></td>
           <td class="small"><?= $s['confirmed_at'] ? date_fr($s['confirmed_at']) : '—' ?><?= $s['unsubscribed_at'] ? '<br><span class="muted">désabonné ' . date_fr($s['unsubscribed_at']) . '</span>' : '' ?></td>
-          <td class="right"><form method="post" action="/admin/infolettre/<?= (int) $s['id'] ?>/supprimer" data-confirm="Effacer définitivement cet abonné et son consentement ?"><?= csrf_field() ?><button class="btn btn-text btn-sm" type="submit">Effacer</button></form></td>
+          <td class="right"><form method="post" action="/tapmin/infolettre/<?= (int) $s['id'] ?>/supprimer" data-confirm="Effacer définitivement cet abonné et son consentement ?"><?= csrf_field() ?><button class="btn btn-text btn-sm" type="submit">Effacer</button></form></td>
         </tr>
       <?php endforeach; ?>
     </tbody>

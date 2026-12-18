@@ -6,7 +6,7 @@
   </div>
 </div>
 
-<form method="post" action="/admin/reglages" class="form settings-form">
+<form method="post" action="/tapmin/reglages" class="form settings-form">
   <?= csrf_field() ?>
   <div class="panel form">
     <h2 class="h2">Prix des cartes (par carte, avant taxes)</h2>

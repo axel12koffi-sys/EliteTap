@@ -16,6 +16,10 @@ AddType image/x-icon .ico
   RewriteCond %{HTTP_HOST} ^www\.elitetap\.ca$ [NC]
   RewriteRule ^ https://elitetap.ca%{REQUEST_URI} [L,R=301]
 
+  # /Tapmin, /TAPMIN… -> /tapmin (administration)
+  RewriteCond %{REQUEST_URI} !^/tapmin
+  RewriteRule ^tapmin(.*)$ /tapmin$1 [NC,L,R=301]
+
   # /index.php -> / (pas de contenu en double)
   RewriteCond %{THE_REQUEST} \s/index\.php[\s?] [NC]
   RewriteRule ^index\.php$ / [L,R=301]

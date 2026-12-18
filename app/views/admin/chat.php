@@ -11,12 +11,12 @@ $p = presence();
 </div>
 
 <div class="live-layout" data-live="agent" data-csrf="<?= e($csrf) ?>" data-session="<?= (int) ($current['id'] ?? 0) ?>"
-     data-after="<?= $messages ? (int) end($messages)['id'] : 0 ?>" data-poll="/admin/chat/suivre" data-visitor="<?= e($current['visitor_name'] ?? '' ?: 'Visiteur') ?>">
+     data-after="<?= $messages ? (int) end($messages)['id'] : 0 ?>" data-poll="/tapmin/chat/suivre" data-visitor="<?= e($current['visitor_name'] ?? '' ?: 'Visiteur') ?>">
   <nav class="live-list" aria-label="Discussions" data-sessions>
     <span class="live-list-head">Discussions (24 h)</span>
     <?php if (!$sessions): ?><p class="muted small" style="padding: 0 12px;" data-none>Aucune discussion pour l'instant.</p><?php endif; ?>
     <?php foreach ($sessions as $s): $sum = agent_session_summary($s); ?>
-      <a href="/admin/chat?s=<?= $sum['id'] ?>" data-key="<?= $sum['id'] ?>" class="chat-item is-<?= e($sum['status']) ?>"<?= $current && (int) $current['id'] === $sum['id'] ? ' aria-current="page"' : '' ?>>
+      <a href="/tapmin/chat?s=<?= $sum['id'] ?>" data-key="<?= $sum['id'] ?>" class="chat-item is-<?= e($sum['status']) ?>"<?= $current && (int) $current['id'] === $sum['id'] ? ' aria-current="page"' : '' ?>>
         <span class="chat-item-top"><strong><?= e($sum['label']) ?></strong><span class="muted small"><?= e($sum['time']) ?></span></span>
         <span class="chat-item-last muted small"><?= e($sum['last']) ?></span>
         <span class="chat-item-tags"><span class="chat-status"><?= e($statusLabel[$sum['status']]) ?></span><?php if ($sum['agent']): ?><span class="muted small"><?= e($sum['agent']) ?></span><?php endif; ?><span class="nav-count" data-count<?= $sum['unread'] ? '' : ' hidden' ?>><?= $sum['unread'] ?></span></span>
@@ -38,7 +38,7 @@ $p = presence();
         </div>
         <?php if (!$closed): ?>
         <div class="row-actions">
-        <form method="post" action="/admin/chat/<?= (int) $current['id'] ?>/action" class="row-actions">
+        <form method="post" action="/tapmin/chat/<?= (int) $current['id'] ?>/action" class="row-actions">
           <?= csrf_field() ?>
           <?php if ((int) $current['assigned_to'] !== (int) $user['id']): ?><button class="btn btn-light btn-sm" name="action" value="take">Prendre en charge</button><?php endif; ?>
           <label class="visually-hidden" for="agent">Confier à</label>
@@ -47,7 +47,7 @@ $p = presence();
           </select>
           <button class="btn btn-light btn-sm" name="action" value="assign">Confier</button>
         </form>
-        <form method="post" action="/admin/chat/<?= (int) $current['id'] ?>/action" data-confirm="Terminer la discussion ? Le visiteur ne pourra plus écrire dans celle-ci.">
+        <form method="post" action="/tapmin/chat/<?= (int) $current['id'] ?>/action" data-confirm="Terminer la discussion ? Le visiteur ne pourra plus écrire dans celle-ci.">
           <?= csrf_field() ?>
           <button class="btn btn-text btn-sm" name="action" value="close">Terminer</button>
         </form>
@@ -64,9 +64,9 @@ $p = presence();
       </ol>
       <?php if ($closed): ?>
         <p class="live-closed muted">Discussion terminée<?= $current['rating'] !== null ? ' · avis du visiteur : ' . ($current['rating'] ? 'utile' : 'pas utile') : '' ?>.
-          <?php if ($current['thread_id']): ?><a href="/admin/messages/<?= (int) $current['thread_id'] ?>">Continuer par courriel</a><?php endif; ?></p>
+          <?php if ($current['thread_id']): ?><a href="/tapmin/messages/<?= (int) $current['thread_id'] ?>">Continuer par courriel</a><?php endif; ?></p>
       <?php else: ?>
-        <form method="post" action="/admin/chat/<?= (int) $current['id'] ?>" class="live-compose" data-compose>
+        <form method="post" action="/tapmin/chat/<?= (int) $current['id'] ?>" class="live-compose" data-compose>
           <?= csrf_field() ?>
           <label class="visually-hidden" for="body">Réponse</label>
           <textarea id="body" name="body" rows="2" maxlength="2000" required placeholder="Répondre… (Entrée pour envoyer, Maj+Entrée pour aller à la ligne)"></textarea>
@@ -80,9 +80,9 @@ $p = presence();
         <dl class="dl">
           <dt>Début</dt><dd><?= date_fr($current['created_at']) ?></dd>
           <dt>Courriel</dt><dd><?= e($current['visitor_email'] ?: '—') ?></dd>
-          <?php if ($order): ?><dt>Commande</dt><dd><a href="/admin/commandes/<?= (int) $order['id'] ?>"><?= e($order['reference']) ?></a></dd><?php endif; ?>
-          <?php if ($current['thread_id']): ?><dt>Courriels</dt><dd><a href="/admin/messages/<?= (int) $current['thread_id'] ?>">Conversation</a></dd><?php endif; ?>
-          <?php if ($history): ?><dt>Déjà venu</dt><dd><?php foreach ($history as $h): ?><a href="/admin/chat?s=<?= (int) $h['id'] ?>"><?= date('d/m', strtotime($h['created_at'])) ?></a> <?php endforeach; ?></dd><?php endif; ?>
+          <?php if ($order): ?><dt>Commande</dt><dd><a href="/tapmin/commandes/<?= (int) $order['id'] ?>"><?= e($order['reference']) ?></a></dd><?php endif; ?>
+          <?php if ($current['thread_id']): ?><dt>Courriels</dt><dd><a href="/tapmin/messages/<?= (int) $current['thread_id'] ?>">Conversation</a></dd><?php endif; ?>
+          <?php if ($history): ?><dt>Déjà venu</dt><dd><?php foreach ($history as $h): ?><a href="/tapmin/chat?s=<?= (int) $h['id'] ?>"><?= date('d/m', strtotime($h['created_at'])) ?></a> <?php endforeach; ?></dd><?php endif; ?>
         </dl>
       </div>
     </aside>

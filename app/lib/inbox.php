@@ -402,7 +402,7 @@ function inbox_receive(string $raw): string
         if (strtolower($notify) !== $own && setting('inbox_notify', '1') === '1') {
             send_mail($notify, 'Nouveau message de ' . ($mail['from_name'] ?: $mail['from_email']) . ' — ' . base_subject($mail['subject']),
                 "De : {$mail['from_name']} <{$mail['from_email']}>\nSujet : {$mail['subject']}\n\n"
-                . mb_substr($body, 0, 1500) . "\n\nRépondre depuis l'admin : " . url("/admin/messages/$threadId") . "\n");
+                . mb_substr($body, 0, 1500) . "\n\nRépondre depuis l'admin : " . url("/tapmin/messages/$threadId") . "\n");
         }
     }
     return "stored #$threadId" . ($isNew ? ' (new)' : '');

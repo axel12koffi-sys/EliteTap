@@ -88,7 +88,7 @@ function stripe_subscription_event(string $type, array $obj): void
            stripe_customer_id = ?, stripe_subscription_id = ? WHERE id = ?",
             [(string) ($obj['customer'] ?? ''), (string) ($obj['subscription'] ?? ''), $u['id']]);
         send_mail(notify_email(), "Nouvel abonnement Pro : {$u['name']}",
-            "{$u['name']} ({$u['email']}) vient de s'abonner au forfait Pro.\n\n" . url('/admin/clients') . "\n");
+            "{$u['name']} ({$u['email']}) vient de s'abonner au forfait Pro.\n\n" . url('/tapmin/clients') . "\n");
         return;
     }
 

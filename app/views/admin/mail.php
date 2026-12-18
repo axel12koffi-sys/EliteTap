@@ -38,7 +38,7 @@ $failed = count(array_filter($log, fn($l) => $l['status'] === 'failed'));
   </div>
 
   <div class="col-side">
-    <form method="post" action="/admin/courriels" class="panel form">
+    <form method="post" action="/tapmin/courriels" class="panel form">
       <?= csrf_field() ?>
       <h2 class="h2">Envoyer un courriel test</h2>
       <label>Destinataire<input type="email" name="to" value="<?= e($user['email']) ?>"></label>
@@ -66,7 +66,7 @@ $failed = count(array_filter($log, fn($l) => $l['status'] === 'failed'));
           <li>Revenez ici et envoyez un test.</li>
         </ol>
       <?php endif; ?>
-      <p class="muted small">Notifications envoyées à <strong><?= e(notify_email()) ?></strong> (<a href="/admin/reglages">modifier</a>).</p>
+      <p class="muted small">Notifications envoyées à <strong><?= e(notify_email()) ?></strong> (<a href="/tapmin/reglages">modifier</a>).</p>
     </div>
   </div>
 </div>

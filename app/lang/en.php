@@ -924,4 +924,7 @@ return [
     "Solutions" => "Solutions",
     "Par secteur" => "By industry",
     "Par ville" => "By city",
+    "Page introuvable | EliteTaP" => "Page not found | EliteTaP",
+    "Erreur | EliteTaP" => "Error | EliteTaP",
+    "Vous cherchiez peut-être :" => "You may be looking for:",
 ];

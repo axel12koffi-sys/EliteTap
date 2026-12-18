@@ -66,7 +66,7 @@ function view(string $name, array $data = [], ?string $layout = null): void
 function abort(int $code = 404): never
 {
     http_response_code($code);
-    view('errors/' . ($code === 404 ? '404' : 'error'), ['code' => $code], 'site');
+    view('errors/' . ($code === 404 ? '404' : 'error'), ['code' => $code, 'noindex' => true, 'title' => $code === 404 ? t('Page introuvable | EliteTaP') : t('Erreur | EliteTaP')], 'site');
     exit;
 }
 
