@@ -915,4 +915,13 @@ return [
     'Carte de visite de {nom}' => 'Business card of {nom}',
     'Scannez pour ouvrir mon profil' => 'Scan to open my profile',
     'Carte de visite' => 'Business card',
+    // ---- Pages d'atterrissage (SEO)
+    "Fil d'Ariane" => "Breadcrumb",
+    'À partir de {prix} $ CAD. Soumission gratuite, réponse en moins de 24 h.' => 'From ${prix} CAD. Free quote, reply within 24 hours.',
+    "Voir aussi" => "See also",
+    "Prêt à passer à la carte NFC ?" => "Ready to switch to an NFC card?",
+    "Décrivez votre projet : nous vous répondons en moins de 24 h avec une soumission et une maquette." => "Tell us about your project: we reply within 24 hours with a quote and a mock-up.",
+    "Solutions" => "Solutions",
+    "Par secteur" => "By industry",
+    "Par ville" => "By city",
 ];

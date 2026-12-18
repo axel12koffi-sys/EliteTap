@@ -8,32 +8,66 @@ $isHome = $path === '/';
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($title ?? t('Carte de visite NFC à Laval, Montréal et Québec | EliteTap')) ?></title>
-<meta name="description" content="<?= te('Cartes de visite NFC personnalisées à Laval, Montréal et partout au Québec. Partagez vos coordonnées par NFC ou code QR, sans application. Devis gratuit en moins de 24 h.') ?>">
+<?php $metaDesc = $description ?? t('Cartes de visite NFC personnalisées à Laval, Montréal et partout au Québec. Partagez vos coordonnées par NFC ou code QR, sans application. Devis gratuit en moins de 24 h.'); ?>
+<meta name="description" content="<?= e($metaDesc) ?>">
 <link rel="canonical" href="<?= e(url($path) . (lang() === 'en' ? '?lang=en' : '')) ?>">
 <link rel="alternate" hreflang="fr-CA" href="<?= e(url($path)) ?>">
 <link rel="alternate" hreflang="en-CA" href="<?= e(url($path) . '?lang=en') ?>">
 <link rel="alternate" hreflang="x-default" href="<?= e(url($path)) ?>">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="EliteTap">
+<meta property="og:site_name" content="EliteTaP">
+<meta property="og:url" content="<?= e(url($path) . (lang() === 'en' ? '?lang=en' : '')) ?>">
 <meta property="og:locale" content="<?= lang() === 'en' ? 'en_CA' : 'fr_CA' ?>">
 <meta property="og:title" content="<?= e($title ?? 'EliteTap') ?>">
-<meta property="og:description" content="<?= te('Votre carte d\'affaires, partagée en un seul geste. Sans application.') ?>">
-<meta property="og:image" content="<?= e(url('/assets/img/share.jpg')) ?>">
+<meta property="og:description" content="<?= e($description ?? t('Votre carte d\'affaires, partagée en un seul geste. Sans application.')) ?>">
+<meta property="og:image" content="<?= e(url(lang() === 'en' ? '/assets/img/share-en.jpg' : '/assets/img/share.jpg')) ?>">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="<?= te('Carte de visite NFC EliteTaP') ?>">
 <meta name="twitter:card" content="summary_large_image">
-<?php if (!is_indexable()): ?><meta name="robots" content="noindex, nofollow"><?php endif; ?>
+<?php if (!is_indexable()): ?><meta name="robots" content="noindex, nofollow"><?php else: ?><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"><?php endif; ?>
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/svg+xml" href="<?= asset('img/favicon.svg') ?>">
-<link rel="icon" type="image/png" href="<?= asset('img/favicon.png') ?>">
+<link rel="icon" type="image/png" sizes="48x48" href="<?= asset('img/favicon-48.png') ?>">
+<link rel="icon" type="image/png" sizes="192x192" href="<?= asset('img/icon-192.png') ?>">
 <link rel="apple-touch-icon" href="<?= asset('img/apple-touch-icon.png') ?>">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= asset('css/site.css') ?>">
-<?php if ($isHome): ?>
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"LocalBusiness","name":"EliteTap","url":"<?= e(url('/')) ?>","email":"info@elitetap.ca","telephone":"+1-438-220-7167","address":{"@type":"PostalAddress","addressLocality":"Laval","addressRegion":"QC","addressCountry":"CA"},"image":"<?= e(url('/assets/img/share.jpg')) ?>","logo":"<?= e(url('/assets/img/logo-color.png')) ?>","areaServed":[{"@type":"City","name":"Laval"},{"@type":"City","name":"Montréal"},{"@type":"City","name":"Québec"},{"@type":"Place","name":"Rive-Nord"},{"@type":"Place","name":"Rive-Sud"}],"sameAs":["https://www.instagram.com/elitetap_ca/"]}
-</script>
-<?php endif; ?>
+<?php
+$org = [
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        [
+            '@type' => ['Organization', 'LocalBusiness'],
+            '@id' => url('/') . '#organization',
+            'name' => 'EliteTaP',
+            'alternateName' => ['EliteTap', 'Elite Tap'],
+            'url' => url('/'),
+            'logo' => ['@type' => 'ImageObject', 'url' => url('/assets/img/logo-square.png'), 'width' => 512, 'height' => 512],
+            'image' => url('/assets/img/share.jpg'),
+            'description' => t('Cartes de visite NFC personnalisées à Laval, Montréal et partout au Québec. Partagez vos coordonnées par NFC ou code QR, sans application. Devis gratuit en moins de 24 h.'),
+            'email' => 'info@elitetap.ca',
+            'telephone' => '+1-438-220-7167',
+            'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Laval', 'addressRegion' => 'QC', 'addressCountry' => 'CA'],
+            'areaServed' => [['@type' => 'City', 'name' => 'Laval'], ['@type' => 'City', 'name' => 'Montréal'], ['@type' => 'City', 'name' => 'Québec'], ['@type' => 'AdministrativeArea', 'name' => 'Québec']],
+            'sameAs' => ['https://www.instagram.com/elitetap_ca/'],
+        ],
+        [
+            '@type' => 'WebSite',
+            '@id' => url('/') . '#website',
+            'name' => 'EliteTaP',
+            'alternateName' => ['EliteTap', 'elitetap.ca'],
+            'url' => url('/'),
+            'inLanguage' => ['fr-CA', 'en-CA'],
+            'publisher' => ['@id' => url('/') . '#organization'],
+        ],
+    ],
+];
+?>
+<script type="application/ld+json"><?= json_encode($org, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 </head>
 <body>
 <a class="skip" href="#contenu"><?= te('Aller au contenu') ?></a>
@@ -102,6 +136,11 @@ $isHome = $path === '/';
       <a href="/#tarifs"><?= te('Tarifs') ?></a>
       <a href="/#temoignages"><?= te('Témoignages') ?></a>
       <a href="/#commande"><?= te('Contact') ?></a>
+    </nav>
+    <nav class="footer-col" aria-label="<?= te('Solutions') ?>">
+      <h2><?= te('Solutions') ?></h2>
+      <?php foreach (landings() as $lp): ?><a href="/<?= e($lp['slug']) ?><?= lang() === 'en' ? '?lang=en' : '' ?>"><?= e(landing_label($lp)) ?></a>
+      <?php endforeach; ?>
     </nav>
     <nav class="footer-col" aria-label="<?= te('Légal') ?>">
       <h2><?= te('Légal') ?></h2>

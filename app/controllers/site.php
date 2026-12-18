@@ -35,9 +35,12 @@ function site_robots(): void
         echo "User-agent: *\nDisallow: /\n";
         return;
     }
+    // Les profils publics (/u/) restent accessibles : ils portent eux-mêmes « noindex », que Google doit pouvoir lire.
     echo "User-agent: *\n"
-        . "Disallow: /admin\nDisallow: /compte\nDisallow: /connexion\nDisallow: /mot-de-passe-oublie\n"
-        . "Disallow: /reinitialiser/\nDisallow: /payer/\nDisallow: /paiement/\nDisallow: /t/\nDisallow: /l/\nDisallow: /merci\n"
+        . "Allow: /\n"
+        . "Disallow: /admin\nDisallow: /compte\nDisallow: /connexion\nDisallow: /deconnexion\nDisallow: /mot-de-passe-oublie\n"
+        . "Disallow: /reinitialiser/\nDisallow: /commande/\nDisallow: /payer/\nDisallow: /paiement/\nDisallow: /suivi/\n"
+        . "Disallow: /stripe/\nDisallow: /t/\nDisallow: /l/\nDisallow: /merci\nDisallow: /contacts/\n"
         . "\nSitemap: " . url('/sitemap.xml') . "\n";
 }
 
@@ -45,18 +48,25 @@ function site_sitemap(): void
 {
     header('Content-Type: application/xml; charset=utf-8');
     $pages = [
-        '/'               => ['1.0', 'monthly', APP_DIR . '/views/site/home.php'],
+        '/'               => ['1.0', 'weekly', APP_DIR . '/views/site/home.php'],
         '/confidentialite' => ['0.3', 'yearly', APP_DIR . '/views/site/privacy.php'],
         '/remboursement'  => ['0.3', 'yearly', APP_DIR . '/views/site/refund.php'],
         '/conditions'     => ['0.3', 'yearly', APP_DIR . '/views/site/terms.php'],
     ];
+    foreach (landings() as $slug => $_) {
+        $pages['/' . $slug] = ['0.8', 'monthly', APP_DIR . '/data/landings.json'];
+    }
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-    echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
+    echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
     foreach ($pages as $path => [$prio, $freq, $file]) {
         foreach (['fr' => 'fr-CA', 'en' => 'en-CA'] as $l => $_) {
             echo "  <url>\n    <loc>" . e(url($path) . ($l === 'en' ? '?lang=en' : '')) . "</loc>\n";
             echo '    <lastmod>' . date('Y-m-d', (int) filemtime($file)) . "</lastmod>\n";
             echo "    <changefreq>$freq</changefreq>\n    <priority>$prio</priority>\n";
+            if ($path === '/') {
+                echo '    <image:image><image:loc>' . e(url($l === 'en' ? '/assets/img/share-en.jpg' : '/assets/img/share.jpg')) . "</image:loc></image:image>\n";
+                echo '    <image:image><image:loc>' . e(url('/assets/img/carte-elitetap.jpg')) . "</image:loc></image:image>\n";
+            }
             echo '    <xhtml:link rel="alternate" hreflang="fr-CA" href="' . e(url($path)) . "\"/>\n";
             echo '    <xhtml:link rel="alternate" hreflang="en-CA" href="' . e(url($path) . '?lang=en') . "\"/>\n";
             echo "  </url>\n";
@@ -195,4 +205,39 @@ function site_quote(): void
 
     $_SESSION['last_order_ref'] = $ref;
     redirect('/merci');
+}
+
+// ---------- Pages d'atterrissage (référencement : villes, secteurs, sujets) ----------
+
+function landings(): array
+{
+    static $all = null;
+    if ($all === null) {
+        $all = [];
+        foreach (json_decode((string) file_get_contents(APP_DIR . '/data/landings.json'), true) ?: [] as $p) {
+            $all[$p['slug']] = $p;
+        }
+    }
+    return $all;
+}
+
+/** Libellé court d'une page d'atterrissage (pour les liens du pied de page et de l'accueil). */
+function landing_label(array $p): string
+{
+    return $p[lang()]['label'] ?? $p['fr']['label'];
+}
+
+function site_landing(string $slug): void
+{
+    $p = landings()[$slug] ?? null;
+    if (!$p) {
+        abort(404);
+    }
+    $c = $p[lang()] ?? $p['fr'];
+    view('site/landing', [
+        'title'       => $c['title'],
+        'description' => $c['description'],
+        'page'        => $p,
+        'c'           => $c,
+    ], 'site');
 }

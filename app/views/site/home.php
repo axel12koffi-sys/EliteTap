@@ -28,7 +28,7 @@ $faq = [
       <p class="hero-compat et-up et-d5"><?= te('Livraison rapide au Québec · Compatible iPhone et Android') ?></p>
       <div class="zones et-up et-d5">
         <span class="zones-label" aria-hidden="true">🏢</span>
-        <ul aria-label="<?= te('Secteurs') ?>"><?php foreach (['Immobilier', 'Ventes', 'Droit', 'Entrepreneurs'] as $z): ?><li><?= te($z) ?></li><?php endforeach; ?></ul>
+        <ul aria-label="<?= te('Secteurs') ?>"><?php foreach (['Immobilier' => 'carte-nfc-courtier-immobilier', 'Ventes' => 'carte-nfc-representant-commercial', 'Droit' => 'carte-nfc-avocat', 'Entrepreneurs' => 'cartes-nfc-entreprise'] as $z => $zs): ?><li><a href="/<?= $zs ?><?= lang() === 'en' ? '?lang=en' : '' ?>"><?= te($z) ?></a></li><?php endforeach; ?></ul>
       </div>
     </div>
 

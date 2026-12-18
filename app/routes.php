@@ -33,6 +33,7 @@ const ROUTES = [
     ['GET',  '/conditions',                    'site_terms'],
     ['GET',  '/robots\.txt',                  'site_robots'],
     ['GET',  '/sitemap\.xml',                 'site_sitemap'],
+    ['GET',  '/(carte-de-visite-nfc-montreal|carte-de-visite-nfc-laval|carte-de-visite-nfc-quebec|carte-nfc-courtier-immobilier|carte-nfc-conseiller-financier|carte-nfc-avocat|carte-nfc-professionnel-sante|carte-nfc-representant-commercial|cartes-nfc-entreprise|carte-de-visite-qr-code)', 'site_landing'],
 
     // Cartes et profils
     ['GET',  '/t/([A-Z0-9]{6,16})',            'card_tap'],
