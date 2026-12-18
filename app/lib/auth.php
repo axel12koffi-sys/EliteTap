@@ -47,8 +47,9 @@ function require_login(): array
 {
     $u = current_user();
     if (!$u) {
-        $_SESSION['intended'] = $_SERVER['REQUEST_URI'] ?? '/compte';
-        redirect('/connexion');
+        $uri = $_SERVER['REQUEST_URI'] ?? '/compte';
+        $_SESSION['intended'] = $uri;
+        redirect(str_starts_with($uri, '/tapmin') ? '/tapmin/connexion' : '/connexion');
     }
     return $u;
 }

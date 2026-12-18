@@ -6,32 +6,62 @@ function auth_login_form(): void
     if (current_user()) {
         redirect(is_team(current_user()) ? staff_home(current_user()) : '/compte');
     }
-    view('auth/login', ['title' => t('Connexion | EliteTap')], 'auth');
+    view('auth/login', ['title' => t('Connexion | EliteTap'), 'team' => false], 'auth');
+}
+
+/** Connexion de l'équipe et de l'administrateur : /tapmin/connexion, séparée de celle des clients. */
+function team_login_form(): void
+{
+    if (current_user()) {
+        redirect(is_team(current_user()) ? staff_home(current_user()) : '/compte');
+    }
+    view('auth/login', ['title' => 'Espace équipe | EliteTaP', 'team' => true], 'auth');
 }
 
 function auth_login(): void
 {
+    login_attempt(false);
+}
+
+function team_login(): void
+{
+    login_attempt(true);
+}
+
+function login_attempt(bool $team): void
+{
+    $back = $team ? '/tapmin/connexion' : '/connexion';
     $email = strtolower(input('email', 190));
     $password = $_POST['password'] ?? '';
-    $key = throttle_key('login', $email);
+    $key = throttle_key($team ? 'login-team' : 'login', $email);
 
-    if (too_many_attempts($key, 8, 15)) {
+    if (too_many_attempts($key, $team ? 5 : 8, 15)) {
         flash('error', t('Trop de tentatives. Réessayez dans 15 minutes.'));
         with_old(['email' => $email]);
-        redirect('/connexion');
+        redirect($back);
     }
 
     $user = row('SELECT id, password_hash, role, is_active FROM users WHERE email = ?', [$email]);
-    if (!$user || !is_string($password) || !password_verify($password, $user['password_hash'])) {
+    $isTeam = $user && in_array($user['role'], ['admin', 'staff'], true);
+    // Sur l'accès équipe, un compte client est traité comme un compte inconnu (rien n'est révélé)
+    if (!$user || !is_string($password) || !password_verify($password, $user['password_hash']) || ($team && !$isTeam)) {
         hit_attempt($key);
         flash('error', t('Courriel ou mot de passe incorrect.'));
         with_old(['email' => $email]);
-        redirect('/connexion');
+        redirect($back);
     }
 
     if (!$user['is_active']) {
         flash('error', t('Ce compte est désactivé. Écrivez-nous à info@elitetap.ca.'));
-        redirect('/connexion');
+        redirect($back);
+    }
+
+    // Les comptes de l'équipe se connectent uniquement par l'accès équipe
+    if (!$team && $isTeam) {
+        hit_attempt($key);
+        flash('error', t('Ce compte appartient à l\'équipe EliteTaP : utilisez l\'accès réservé à l\'équipe.'));
+        with_old(['email' => $email]);
+        redirect($back);
     }
 
     if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
@@ -40,19 +70,23 @@ function auth_login(): void
     clear_attempts($key);
     login_user((int) $user['id']);
 
-    $to = $_SESSION['intended'] ?? home_for((int) $user['id']);
+    $home = home_for((int) $user['id']);
+    $to = $_SESSION['intended'] ?? $home;
     unset($_SESSION['intended']);
-    // Redirection interne uniquement
-    if (!is_string($to) || !str_starts_with($to, '/') || str_starts_with($to, '//')) {
-        $to = '/compte';
+    // Redirection interne uniquement, et dans le bon espace (client ou équipe)
+    if (!is_string($to) || !str_starts_with($to, '/') || str_starts_with($to, '//')
+        || ($team && !str_starts_with($to, '/tapmin')) || (!$team && str_starts_with($to, '/tapmin'))) {
+        $to = $home;
     }
     redirect($to);
 }
 
 function auth_logout(): void
 {
+    $u = current_user();
+    $wasTeam = $u && is_team($u);
     logout_user();
-    redirect('/connexion');
+    redirect($wasTeam ? '/tapmin/connexion' : '/connexion');
 }
 
 function auth_forgot_form(): void
@@ -126,5 +160,5 @@ function auth_reset(string $token): void
         [password_hash($pw, PASSWORD_DEFAULT), $u['id']]);
     login_user((int) $u['id']);
     flash('success', t('Mot de passe enregistré. Bienvenue !'));
-    redirect('/compte');
+    redirect(home_for((int) $u['id']));
 }

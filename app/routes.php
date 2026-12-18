@@ -52,6 +52,8 @@ const ROUTES = [
     ['POST', '/stripe/webhook',                'stripe_webhook'],
 
     // Authentification
+    ['GET',  '/tapmin/connexion',              'team_login_form'],
+    ['POST', '/tapmin/connexion',              'team_login'],
     ['GET',  '/connexion',                     'auth_login_form'],
     ['POST', '/connexion',                     'auth_login'],
     ['POST', '/deconnexion',                   'auth_logout'],

@@ -927,4 +927,5 @@ return [
     "Page introuvable | EliteTaP" => "Page not found | EliteTaP",
     "Erreur | EliteTaP" => "Error | EliteTaP",
     "Vous cherchiez peut-être :" => "You may be looking for:",
+    "Ce compte appartient à l'équipe EliteTaP : utilisez l'accès réservé à l'équipe." => "This account belongs to the EliteTaP team: please use the team sign-in.",
 ];

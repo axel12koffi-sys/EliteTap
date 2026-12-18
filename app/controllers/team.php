@@ -29,7 +29,7 @@ function send_staff_invite(array $u): bool
     return send_mail($u['email'], 'Votre accès à l\'équipe EliteTap',
         "Bonjour {$u['name']},\n\nVous avez été ajouté à l'équipe EliteTap (" . services_label($u) . ").\n\n"
         . "Choisissez votre mot de passe ici (lien valable 72 heures) :\n$link\n\n"
-        . "Ensuite, connectez-vous sur " . url('/connexion') . " avec votre courriel.\n\nL'équipe EliteTap\n");
+        . "Ensuite, connectez-vous sur " . url('/tapmin/connexion') . " avec votre courriel.\n\nL'équipe EliteTap\n");
 }
 
 function admin_staff_create(): void
