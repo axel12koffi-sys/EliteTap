@@ -39,30 +39,28 @@ function order_ensure_client(array $o, bool $sendAccess = true): array
 }
 
 /**
- * Commande payée (en ligne via Stripe, ou à la main par l'admin) :
- * statut, notifications, et création du compte client avec son lien d'accès.
+ * Commande payée (en ligne via Stripe, ou à la main par l'admin) : statut et notifications.
+ * Le compte client n'est PAS créé ici : l'équipe l'active depuis la commande (« Activer le compte client »).
  */
 function order_mark_paid(array $o, string $paymentRef, string $method): void
 {
     q('UPDATE orders SET paid_at = ?, payment_ref = ?, payment_method = ?, status = CASE WHEN status = ? THEN ? ELSE status END, updated_at = ? WHERE id = ?',
         [now(), $paymentRef, $method, 'devis', 'design', now(), $o['id']]);
+    $todo = $o['user_id'] ? "Le client a déjà un compte." : "À faire : activez son compte (bouton « Activer le compte client »).";
     send_mail(notify_email(), "Paiement reçu : {$o['reference']} — " . money((int) $o['amount_cents']),
         "La commande {$o['reference']} ({$o['name']}) est payée (" . ($method === 'online' ? 'en ligne' : 'service client') . ").\n"
-        . "Elle passe à l'étape « Design en cours ».\n\n" . url('/tapmin/commandes/' . $o['id']) . "\n");
+        . "Elle passe à l'étape « Design en cours ».\n$todo\n\n" . url('/tapmin/commandes/' . $o['id']) . "\n");
     in_lang($o['lang'], fn() => send_mail($o['email'], t('Paiement reçu — commande {ref}', ['ref' => $o['reference']]),
-        t("Bonjour {nom},\n\nNous avons bien reçu votre paiement de {montant} pour la commande {ref}. Merci !\n\nNous vous tenons au courant de chaque étape de la production.\n\nL'équipe EliteTap\n",
+        t("Bonjour {nom},\n\nNous avons bien reçu votre paiement de {montant} pour la commande {ref}. Merci !\n\nNotre équipe prépare votre épreuve de design et active votre espace EliteTaP : vous recevrez votre accès par courriel.\n\nL'équipe EliteTap\n",
             ['nom' => $o['name'], 'montant' => money((int) $o['amount_cents']), 'ref' => $o['reference']])));
-    if (!$o['user_id']) {
-        order_ensure_client($o);
-    }
 }
 
 /** Courriel de confirmation envoyé après la demande (et sur « Renvoyer le lien »). */
 function send_order_confirmation(array $o): bool
 {
     return (bool) in_lang($o['lang'], function () use ($o) {
-        $subject = t('Confirmez votre commande EliteTap ({ref})', ['ref' => $o['reference']]);
-        $body = t("Bonjour {nom},\n\nMerci pour votre demande de carte {carte}. {presence}\n\nConfirmez votre commande et choisissez votre forfait ici :\n{lien}\n\nVous pourrez ensuite payer en ligne, ou régler avec notre service client si vous préférez.\n\nRéférence : {ref}\n\nUne question ? Répondez à ce courriel ou écrivez-nous sur WhatsApp : {whatsapp}\n\nL'équipe EliteTap\n",
+        $subject = t('Confirmez votre demande de devis EliteTap ({ref})', ['ref' => $o['reference']]);
+        $body = t("Bonjour {nom},\n\nMerci pour votre demande de carte {carte}. {presence}\n\nConfirmez votre adresse et précisez votre demande ici :\n{lien}\n\nNous vous envoyons ensuite votre devis gratuit dans les 24 h, avec un bouton pour le payer en ligne.\n\nRéférence : {ref}\n\nUne question ? Répondez à ce courriel ou écrivez-nous sur WhatsApp : {whatsapp}\n\nL'équipe EliteTap\n",
             ['nom' => $o['name'], 'carte' => t($o['card_type']), 'presence' => presence_line($o['lang'] ?? 'fr'), 'lien' => order_link($o),
              'ref' => $o['reference'], 'whatsapp' => 'https://wa.me/' . config('whatsapp')]);
         // Envoyé dans la conversation de la commande : la réponse du client y revient

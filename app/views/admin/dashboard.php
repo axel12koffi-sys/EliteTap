@@ -7,7 +7,8 @@ $tapMax = max(1, ...array_values($taps));
 $tapTotal = array_sum($taps);
 $funMax = max(1, ...array_values($funnel));
 $todoItems = array_filter([
-    $todo['service'] ? [$todo['service'] . ' commande(s) à régler avec le service client', '/tapmin/commandes?statut=devis'] : null,
+    $todo['service'] ? [$todo['service'] . ' devis à préparer et envoyer', '/tapmin/commandes?statut=devis'] : null,
+    !empty($todo['paid_no_account']) ? [$todo['paid_no_account'] . ' commande(s) payée(s) : compte client à activer', '/tapmin/commandes?statut=design'] : null,
     $todo['paid_no_card'] ? [$todo['paid_no_card'] . ' commande(s) payée(s) sans carte liée', '/tapmin/commandes?statut=design'] : null,
     $todo['unconfirmed'] ? [$todo['unconfirmed'] . ' demande(s) non confirmée(s) depuis plus de 48 h', '/tapmin/commandes?statut=devis'] : null,
     $todo['mail_failed'] ? [$todo['mail_failed'] . ' courriel(s) en échec cette semaine', '/tapmin/courriels'] : null,

@@ -1,6 +1,6 @@
 <section class="page container page-center">
   <h1><?= te('Merci ! Vérifiez vos courriels.') ?></h1>
-  <p><?= te('Nous venons de vous envoyer un lien pour confirmer votre commande et choisir votre carte. Vous pourrez ensuite payer en ligne ou régler avec notre service client.') ?></p>
+  <p><?= te('Nous venons de vous envoyer un lien pour confirmer votre adresse et préciser votre demande. Vous recevez ensuite votre devis gratuit dans les 24 h, avec un bouton pour le payer en ligne.') ?></p>
   <?php if ($ref): ?><span class="ref"><?= te('Référence') ?> : <?= e($ref) ?></span><?php endif; ?>
   <?php foreach (flashes() as $f): ?><p class="alert alert-<?= e($f['type']) ?>" role="status" style="margin-top: 20px;"><?= e($f['msg']) ?></p><?php endforeach; ?>
   <?php if ($ref): ?>

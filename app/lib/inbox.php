@@ -270,7 +270,7 @@ function thread_add_message(int $threadId, array $m): int
 }
 
 /** Envoie un courriel dans une conversation (réponse admin, réponse auto, confirmation de commande). */
-function thread_send(int $threadId, string $subject, string $body, string $kind = 'mail', ?int $sentBy = null): bool
+function thread_send(int $threadId, string $subject, string $body, string $kind = 'mail', ?int $sentBy = null, array $extra = []): bool
 {
     $t = row('SELECT * FROM threads WHERE id = ?', [$threadId]);
     if (!$t) {
@@ -279,7 +279,7 @@ function thread_send(int $threadId, string $subject, string $body, string $kind 
     $refs = array_column(rows("SELECT message_id FROM messages WHERE thread_id = ? AND message_id IS NOT NULL AND message_id <> '' ORDER BY id DESC LIMIT 10", [$threadId]), 'message_id');
     $refs = array_reverse($refs);
     $mid = new_message_id($threadId);
-    $opts = ['message_id' => $mid];
+    $opts = ['message_id' => $mid] + $extra;
     if ($refs) {
         // On répond au dernier message du client (sinon à notre dernier envoi)
         $lastIn = scalar("SELECT message_id FROM messages WHERE thread_id = ? AND direction = 'in' AND message_id IS NOT NULL AND message_id <> '' ORDER BY id DESC LIMIT 1", [$threadId]);
@@ -292,7 +292,7 @@ function thread_send(int $threadId, string $subject, string $body, string $kind 
     $ok = send_mail($t['contact_email'], $subject, $body, null, $opts);
     thread_add_message($threadId, [
         'direction' => 'out', 'kind' => $kind, 'from_email' => config('mail')['from'], 'from_name' => config('mail')['from_name'] ?? 'EliteTap',
-        'to_email' => $t['contact_email'], 'subject' => $subject, 'body' => $body, 'message_id' => $mid,
+        'to_email' => $t['contact_email'], 'subject' => $subject, 'body' => mail_content($body, $extra)[0], 'message_id' => $mid,
         'in_reply_to' => isset($opts['in_reply_to']) ? trim($opts['in_reply_to'], '<>') : null,
         'sent_by' => $sentBy, 'status' => $ok ? 'ok' : 'failed',
     ]);

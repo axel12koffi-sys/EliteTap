@@ -51,11 +51,9 @@ function admin_order_save(string $id): void
     if (!isset(ORDER_STATUSES[$status])) {
         $status = $o['status'];
     }
-    $amount = input('amount', 12);
-    $cents = $amount === '' ? null : (int) round((float) str_replace([' ', ','], ['', '.'], $amount) * 100);
-
-    q('UPDATE orders SET status = ?, amount_cents = ?, admin_notes = ?, updated_at = ? WHERE id = ?',
-        [$status, $cents, input('admin_notes', 5000), now(), $o['id']]);
+    // Le montant se règle dans le panneau « Devis » (admin_order_payment)
+    q('UPDATE orders SET status = ?, admin_notes = ?, updated_at = ? WHERE id = ?',
+        [$status, input('admin_notes', 5000), now(), $o['id']]);
 
     // Lier une carte du stock à cette commande (et au profil du client s'il existe)
     $cardId = (int) ($_POST['attach_card'] ?? 0);
@@ -87,37 +85,91 @@ function admin_order_client(string $id): void
     [, $created] = order_ensure_client($o);
     $existing = !$created;
 
-    flash('success', $existing ? 'Commande reliée au compte existant.' : 'Compte créé et lien d\'accès envoyé au client.');
+    flash('success', $existing ? 'Commande reliée au compte existant.' : 'Compte activé : le client a reçu son lien d\'accès.');
     redirect('/tapmin/commandes/' . $o['id']);
 }
 
-/** Prépare le lien de paiement et l'envoie au client dans sa langue. */
+/** Montant saisi (« 1 234,50 » ou « 1234.50 ») → cents ; null si vide ou invalide. */
+function parse_money_input(string $v): ?int
+{
+    $v = str_replace([' ', "\u{00A0}", "\u{202F}", '$'], '', trim($v));
+    if ($v === '') {
+        return null;
+    }
+    if (str_contains($v, ',')) {
+        $v = str_replace('.', '', $v);
+        $v = str_replace(',', '.', $v);
+    }
+    return is_numeric($v) ? (int) round((float) $v * 100) : null;
+}
+
+/**
+ * Devis : carte, quantité et prix unitaire (taxes calculées), puis envoi au client
+ * d'un courriel avec un bouton « Payer » qui ouvre directement le paiement Stripe.
+ */
 function admin_order_payment(string $id): void
 {
     require_perm('compta');
     $o = row('SELECT * FROM orders WHERE id = ?', [(int) $id]);
     if (!$o) abort(404);
+    $back = '/tapmin/commandes/' . $o['id'];
     if ($o['paid_at']) {
         flash('error', 'Cette commande est déjà payée.');
-        redirect('/tapmin/commandes/' . $o['id']);
+        redirect($back);
     }
-    if ($o['amount_cents'] === null || (int) $o['amount_cents'] < 50) {
-        flash('error', 'Indiquez d\'abord le montant total de la commande.');
-        redirect('/tapmin/commandes/' . $o['id']);
+
+    $type = input('card_type', 40);
+    if (!in_array($type, CARD_TYPES, true)) {
+        $type = $o['card_type'];
+    }
+    $qty = (int) input('quantity', 6);
+    $unit = parse_money_input(input('unit_price', 20));
+    $extra = parse_money_input(input('extra', 20)) ?? 0;     // frais ou rabais (négatif) hors taxes
+    if ($qty < 1 || $unit === null || $unit < 0) {
+        flash('error', 'Indiquez la quantité et le prix unitaire (avant taxes).');
+        redirect($back);
+    }
+    $sub = $unit * $qty + $extra;
+    $tax = (int) round($sub * tax_rate() / 100);
+    $total = $sub + $tax;
+    if ($total < 50) {
+        flash('error', 'Le total doit être d\'au moins 0,50 $.');
+        redirect($back);
     }
     $token = $o['pay_token'] ?: bin2hex(random_bytes(16));
-    q('UPDATE orders SET pay_token = ?, updated_at = ? WHERE id = ?', [$token, now(), $o['id']]);
-    $link = url('/payer/' . $o['reference'] . '/' . $token);
+    q('UPDATE orders SET card_type = ?, quantity = ?, subtotal_cents = ?, tax_cents = ?, amount_cents = ?, pay_token = ?, updated_at = ? WHERE id = ?',
+        [$type, $qty, $sub, $tax, $total, $token, now(), $o['id']]);
+    // Détail du devis (prix unitaire, frais/rabais), pour le réafficher tel quel
+    set_setting('quote_' . $o['id'], json_encode(['unit' => $unit, 'extra' => $extra]));
+    $o = row('SELECT * FROM orders WHERE id = ?', [$o['id']]);
 
     if (isset($_POST['send'])) {
-        in_lang($o['lang'], fn() => send_mail($o['email'], t('Votre devis EliteTap {ref} : {montant}', ['ref' => $o['reference'], 'montant' => money((int) $o['amount_cents'])]),
-            t("Bonjour {nom},\n\nVoici votre devis pour {carte} × {qte} : {montant} (taxes incluses).\n\nVous pouvez le régler en ligne, par carte de crédit, en toute sécurité :\n{lien}\n\nDès réception du paiement, nous lançons la production après validation de votre épreuve.\n\nUne question ? Répondez simplement à ce courriel.\n\nL'équipe EliteTap\n",
-                ['nom' => $o['name'], 'carte' => t($o['card_type']), 'qte' => (int) $o['quantity'], 'montant' => money((int) $o['amount_cents']), 'lien' => $link])));
-        flash('success', 'Lien de paiement envoyé à ' . $o['email'] . '.');
+        if (!stripe_enabled()) {
+            flash('error', 'Devis enregistré, mais le paiement en ligne est inactif : ajoutez les clés Stripe dans app/config.php avant de l\'envoyer.');
+            redirect($back);
+        }
+        $ok = send_quote_mail($o);
+        flash($ok ? 'success' : 'error', $ok ? 'Devis envoyé à ' . $o['email'] . ' (' . money($total) . ').' : 'Devis enregistré, mais le courriel n\'est pas parti : voir Admin › Courriels.');
     } else {
-        flash('success', 'Lien de paiement prêt : copiez-le ci-dessous.');
+        flash('success', 'Devis enregistré (' . money($total) . ' taxes incluses). Il n\'est pas encore envoyé.');
     }
-    redirect('/tapmin/commandes/' . $o['id']);
+    redirect($back);
+}
+
+/** Courriel du devis, dans la langue du client, rangé dans la conversation de la commande. */
+function send_quote_mail(array $o): bool
+{
+    return (bool) in_lang($o['lang'], function () use ($o) {
+        $payUrl = url('/payer/' . $o['reference'] . '/' . $o['pay_token']) . '?go=1';
+        $subject = t('Votre devis EliteTap {ref} : {montant}', ['ref' => $o['reference'], 'montant' => money((int) $o['amount_cents'])]);
+        $body = t("Bonjour {nom},\n\nVoici votre devis pour {carte} × {qte}.\n\nSous-total : {sous_total}\nTaxes (TPS et TVQ) : {taxes}\nTotal : {montant}\n\nPour l'accepter, réglez-le en ligne par carte de crédit, en toute sécurité :\n\n[[BOUTON]]\n\nDès réception du paiement, nous vous envoyons votre épreuve de design, puis nous activons votre espace EliteTap.\n\nUne question ? Répondez simplement à ce courriel.\n\nL'équipe EliteTap\n",
+            ['nom' => $o['name'], 'carte' => t($o['card_type']), 'qte' => (int) $o['quantity'],
+             'sous_total' => money((int) $o['subtotal_cents']), 'taxes' => money((int) $o['tax_cents']), 'montant' => money((int) $o['amount_cents'])]);
+        $btn = ['button' => ['label' => t('Payer {montant}', ['montant' => money((int) $o['amount_cents'])]), 'url' => $payUrl]];
+        $tid = order_thread_id($o);
+        return $tid ? thread_send($tid, $subject, $body, 'system', current_user()['id'] ?? null, $btn)
+                    : send_mail($o['email'], $subject, $body, null, $btn);
+    });
 }
 
 /** Paiement reçu hors ligne (virement Interac, comptant…) : même suite qu'un paiement en ligne. */
@@ -141,7 +193,7 @@ function admin_order_mark_paid(string $id): void
     }
     $how = input('method', 30) ?: 'Autre';
     order_mark_paid($o, 'manuel : ' . $how, 'service');
-    flash('success', 'Paiement enregistré. Le client a reçu son reçu' . ($o['user_id'] ? '.' : ' et son lien d\'accès à son espace.'));
+    flash('success', 'Paiement enregistré. Le client a reçu son reçu.' . ($o['user_id'] ? '' : ' Activez maintenant son compte (panneau « Compte client »).'));
     redirect('/tapmin/commandes/' . $o['id']);
 }
 

@@ -10,10 +10,23 @@ function payable_order(string $ref, string $token): array
     return $o;
 }
 
-/** Page récapitulative (GET) : aucun appel à Stripe ici, pour que les aperçus de lien WhatsApp ne créent pas de session. */
+/**
+ * Page récapitulative (GET). Sans ?go=1, aucun appel à Stripe (les aperçus de lien WhatsApp ne créent pas de session).
+ * Avec ?go=1 (bouton « Payer » du courriel de devis) : direction le paiement Stripe.
+ */
 function pay_show(string $ref, string $token): void
 {
     $o = payable_order($ref, $token);
+    if (($_GET['go'] ?? '') === '1' && !$o['paid_at'] && $o['status'] !== 'annulee'
+        && $o['amount_cents'] !== null && (int) $o['amount_cents'] >= 50 && stripe_enabled()
+        && !preg_match('/bot|preview|crawler|spider|facebookexternalhit|whatsapp|slack|skype|outlook|safelinks/i', $_SERVER['HTTP_USER_AGENT'] ?? '')) {
+        try {
+            $session = stripe_request('POST', 'checkout/sessions', stripe_checkout_params($o));
+            redirect($session['url'], 303);
+        } catch (Throwable $e) {
+            flash('error', t('Le paiement est momentanément indisponible. Réessayez dans un instant ou écrivez-nous.'));
+        }
+    }
     // Sans choix explicite du visiteur, la page s'affiche dans la langue de la commande
     if (!isset($_GET['lang']) && !isset($_COOKIE['lang'])) {
         $GLOBALS['lang_override'] = $o['lang'];

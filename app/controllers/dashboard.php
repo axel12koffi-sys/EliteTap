@@ -89,7 +89,8 @@ function admin_dashboard(): void
 
     // À traiter
     $todo = [
-        'service' => (int) scalar("SELECT COUNT(*) FROM orders WHERE payment_method = 'service' AND paid_at IS NULL AND status <> 'annulee'"),
+        'service' => (int) scalar("SELECT COUNT(*) FROM orders WHERE payment_method IN ('quote','service') AND pay_token IS NULL AND paid_at IS NULL AND status <> 'annulee'"),
+        'paid_no_account' => (int) scalar('SELECT COUNT(*) FROM orders WHERE paid_at IS NOT NULL AND user_id IS NULL'),
         'unconfirmed' => (int) scalar("SELECT COUNT(*) FROM orders WHERE confirmed_at IS NULL AND paid_at IS NULL AND status = 'devis' AND created_at <= ?", [date('Y-m-d H:i:s', $now - 2 * 86400)]),
         'paid_no_card' => (int) scalar('SELECT COUNT(*) FROM orders o WHERE o.paid_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM cards c WHERE c.order_id = o.id)'),
         'mail_failed' => (int) safe_scalar('SELECT COUNT(*) FROM mail_log WHERE status = ? AND created_at >= ?', ['failed', date('Y-m-d H:i:s', $now - 7 * 86400)]),

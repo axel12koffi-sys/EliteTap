@@ -57,7 +57,7 @@ uasort($related, fn($a, $b) => ($b['kind'] === $page['kind']) <=> ($a['kind'] ==
         <li><b><?= te('Profil') ?></b> <?= te('Votre profil s\'ouvre instantanément, avec vos coordonnées, vos liens et votre image de marque.') ?></li>
         <li><b><?= te('Agir') ?></b> <?= te('Le visiteur enregistre votre contact, vous appelle, vous écrit ou vous laisse ses coordonnées.') ?></li>
       </ol>
-      <p class="lp-price"><?= te('À partir de {prix} $ CAD. Soumission gratuite, réponse en moins de 24 h.', ['prix' => number_format(display_price('Standard', 8900) / 100, 0)]) ?></p>
+      <p class="lp-price"><?= te('Prix sur devis. Soumission gratuite, réponse en moins de 24 h.') ?></p>
     </div>
   </div>
 </section>

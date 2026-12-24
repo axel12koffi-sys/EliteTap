@@ -34,14 +34,16 @@ function send_mail(string $to, string $subject, string $body, ?string $replyTo =
     }
     $transport = mail_transport();
     $error = null;
+    // Bouton (ex. « Payer ») : version texte + version HTML ; [[BOUTON]] marque sa place dans le texte
+    [$plain, $mime, $opts] = mail_content($body, $opts);
 
     if ($transport === 'log') {
         file_put_contents(APP_ROOT . '/storage/mail.log',
-            "---- " . now() . "\nTo: $to\nSubject: $subject\n\n$body\n", FILE_APPEND);
+            "---- " . now() . "\nTo: $to\nSubject: $subject\n\n$plain\n", FILE_APPEND);
         $ok = true;
     } elseif ($transport === 'smtp') {
         try {
-            smtp_send($to, $subject, $body, $replyTo, $opts);
+            smtp_send($to, $subject, $mime, $replyTo, $opts);
             $ok = true;
         } catch (Throwable $e) {
             $ok = false;
@@ -51,7 +53,7 @@ function send_mail(string $to, string $subject, string $body, ?string $replyTo =
     } else {
         $from = config('mail')['from'];
         $headers = mail_headers($to, $replyTo, false, $opts);
-        $ok = @mail($to, mb_encode_mimeheader($subject, 'UTF-8', 'B'), quoted_printable_encode(crlf($body)),
+        $ok = @mail($to, mb_encode_mimeheader($subject, 'UTF-8', 'B'), $mime,
             implode("\r\n", $headers), '-f' . $from);
         if (!$ok) {
             $error = 'mail() a refusé l\'envoi (vérifier la configuration du serveur)';
@@ -59,6 +61,53 @@ function send_mail(string $to, string $subject, string $body, ?string $replyTo =
     }
     mail_log($to, $subject, $ok ? ($transport === 'log' ? 'logged' : 'sent') : 'failed', $transport, $error);
     return $ok;
+}
+
+/** Texte lisible (journal, conversation) et corps MIME prêt à envoyer. */
+function mail_content(string $body, array $opts): array
+{
+    $btn = $opts['button'] ?? null;
+    if (!$btn || empty($btn['url'])) {
+        $plain = str_replace('[[BOUTON]]', '', $body);
+        return [$plain, quoted_printable_encode(crlf($plain)), $opts];
+    }
+    $plain = str_contains($body, '[[BOUTON]]')
+        ? str_replace('[[BOUTON]]', $btn['label'] . ' : ' . $btn['url'], $body)
+        : $body . "\n\n" . $btn['label'] . ' : ' . $btn['url'] . "\n";
+    $boundary = 'et-' . bin2hex(random_bytes(12));
+    $opts['_boundary'] = $boundary;
+    $mime = "--$boundary\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n"
+        . quoted_printable_encode(crlf($plain)) . "\r\n"
+        . "--$boundary\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n"
+        . quoted_printable_encode(crlf(mail_html($body, $btn))) . "\r\n--$boundary--\r\n";
+    return [$plain, $mime, $opts];
+}
+
+/** Version HTML sobre d'un courriel texte, avec un bouton à la place de [[BOUTON]]. */
+function mail_html(string $body, array $btn): string
+{
+    $button = '<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:24px 0"><tr><td style="border-radius:999px;background:#3666AF">'
+        . '<a href="' . htmlspecialchars($btn['url'], ENT_QUOTES) . '" style="display:inline-block;padding:14px 30px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:999px">'
+        . htmlspecialchars($btn['label']) . '</a></td></tr></table>';
+    if (!str_contains($body, '[[BOUTON]]')) {
+        $body .= "\n\n[[BOUTON]]";
+    }
+    $html = '';
+    foreach (preg_split("/\n{2,}/", trim(str_replace("\r", '', $body))) as $para) {
+        if (trim($para) === '[[BOUTON]]') {
+            $html .= $button;
+            continue;
+        }
+        $p = nl2br(htmlspecialchars($para));
+        $p = preg_replace('~(https?://[^\s<]+)~', '<a href="$1" style="color:#3666AF">$1</a>', $p);
+        $html .= '<p style="margin:0 0 16px">' . $p . '</p>';
+    }
+    return '<!doctype html><html><body style="margin:0;padding:0;background:#F5F8FC">'
+        . '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#F5F8FC"><tr><td align="center" style="padding:24px 12px">'
+        . '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background:#ffffff;border:1px solid #DCE5F1;border-radius:16px">'
+        . '<tr><td style="padding:28px 28px 8px;font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:bold;color:#14284B">EliteTaP</td></tr>'
+        . '<tr><td style="padding:8px 28px 20px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#14284B">' . $html . '</td></tr>'
+        . '</table></td></tr></table></body></html>';
 }
 
 function crlf(string $s): string
@@ -92,8 +141,12 @@ function mail_headers(string $to, ?string $replyTo, bool $withAddressing, array 
     }
     $h[] = 'X-EliteTap: 1';
     $h[] = 'MIME-Version: 1.0';
-    $h[] = 'Content-Type: text/plain; charset=UTF-8';
-    $h[] = 'Content-Transfer-Encoding: quoted-printable';
+    if (!empty($opts['_boundary'])) {
+        $h[] = 'Content-Type: multipart/alternative; boundary="' . $opts['_boundary'] . '"';
+    } else {
+        $h[] = 'Content-Type: text/plain; charset=UTF-8';
+        $h[] = 'Content-Transfer-Encoding: quoted-printable';
+    }
     return $h;
 }
 
@@ -158,7 +211,7 @@ function smtp_send(string $to, string $subject, string $body, ?string $replyTo, 
         $cmd('DATA', [354]);
         $headers = mail_headers($to, $replyTo, true, $opts);
         $headers[] = 'Subject: ' . mb_encode_mimeheader($subject, 'UTF-8', 'B');
-        $content = implode("\r\n", $headers) . "\r\n\r\n" . quoted_printable_encode(crlf($body));
+        $content = implode("\r\n", $headers) . "\r\n\r\n" . $body;
         // « Dot-stuffing » : une ligne qui commence par un point est doublée
         $content = preg_replace('/^\./m', '..', $content);
         $cmd($content . "\r\n.", [250], 'le message');
