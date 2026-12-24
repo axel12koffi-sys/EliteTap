@@ -162,7 +162,7 @@ function send_quote_mail(array $o): bool
     return (bool) in_lang($o['lang'], function () use ($o) {
         $payUrl = url('/payer/' . $o['reference'] . '/' . $o['pay_token']) . '?go=1';
         $subject = t('Votre devis EliteTap {ref} : {montant}', ['ref' => $o['reference'], 'montant' => money((int) $o['amount_cents'])]);
-        $body = t("Bonjour {nom},\n\nVoici votre devis pour {carte} × {qte}.\n\nSous-total : {sous_total}\nTaxes (TPS et TVQ) : {taxes}\nTotal : {montant}\n\nPour l'accepter, réglez-le en ligne par carte de crédit, en toute sécurité :\n\n[[BOUTON]]\n\nDès réception du paiement, nous vous envoyons votre épreuve de design, puis nous activons votre espace EliteTap.\n\nUne question ? Répondez simplement à ce courriel.\n\nL'équipe EliteTap\n",
+        $body = t("Bonjour {nom},\n\nVoici votre devis pour {carte} × {qte}.\n\nSous-total : {sous_total}\nTaxes (TPS et TVQ) : {taxes}\nTotal : {montant}\n\nPour l'accepter, réglez-le en ligne par carte de crédit, en toute sécurité :\n\n[[BOUTON]]\n\nDès réception du paiement, votre espace EliteTap est activé (vous recevez votre accès par courriel) et nous vous envoyons votre épreuve de design.\n\nUne question ? Répondez simplement à ce courriel.\n\nL'équipe EliteTap\n",
             ['nom' => $o['name'], 'carte' => t($o['card_type']), 'qte' => (int) $o['quantity'],
              'sous_total' => money((int) $o['subtotal_cents']), 'taxes' => money((int) $o['tax_cents']), 'montant' => money((int) $o['amount_cents'])]);
         $btn = ['button' => ['label' => t('Payer {montant}', ['montant' => money((int) $o['amount_cents'])]), 'url' => $payUrl]];
@@ -193,7 +193,7 @@ function admin_order_mark_paid(string $id): void
     }
     $how = input('method', 30) ?: 'Autre';
     order_mark_paid($o, 'manuel : ' . $how, 'service');
-    flash('success', 'Paiement enregistré. Le client a reçu son reçu.' . ($o['user_id'] ? '' : ' Activez maintenant son compte (panneau « Compte client »).'));
+    flash('success', 'Paiement enregistré. Le client a reçu son reçu' . ($o['user_id'] ? '.' : ' et son lien d\'accès : son compte est activé.'));
     redirect('/tapmin/commandes/' . $o['id']);
 }
 

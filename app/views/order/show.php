@@ -21,9 +21,7 @@ $blurbs = [
 
   <?php if ($paid): ?>
     <h1><?= te('Merci, votre commande est payée.') ?></h1>
-    <p class="lead-dark"><?= $o['user_id']
-        ? te('Nous préparons votre épreuve de design. Votre accès à votre espace EliteTap vous a été envoyé par courriel.')
-        : te('Nous préparons votre épreuve de design. Notre équipe active votre espace EliteTap et vous envoie votre accès par courriel.') ?></p>
+    <p class="lead-dark"><?= te('Nous préparons votre épreuve de design. Votre accès à votre espace EliteTap vous a été envoyé par courriel.') ?></p>
     <div class="order-status">
       <?php foreach (['devis' => 'Commande reçue', 'design' => 'Design en cours', 'epreuve' => 'Épreuve envoyée', 'production' => 'En production', 'expediee' => 'Expédiée'] as $k => $label):
         $order = array_keys(ORDER_STATUSES); $done = array_search($k, $order) <= array_search($o['status'], $order); ?>

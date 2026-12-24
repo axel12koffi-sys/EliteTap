@@ -39,20 +39,21 @@ function order_ensure_client(array $o, bool $sendAccess = true): array
 }
 
 /**
- * Commande payée (en ligne via Stripe, ou à la main par l'admin) : statut et notifications.
- * Le compte client n'est PAS créé ici : l'équipe l'active depuis la commande (« Activer le compte client »).
+ * Commande payée (en ligne via Stripe, ou à la main par l'admin) : statut, notifications,
+ * puis activation automatique du compte client (lien d'accès envoyé) et des cartes liées.
  */
 function order_mark_paid(array $o, string $paymentRef, string $method): void
 {
     q('UPDATE orders SET paid_at = ?, payment_ref = ?, payment_method = ?, status = CASE WHEN status = ? THEN ? ELSE status END, updated_at = ? WHERE id = ?',
         [now(), $paymentRef, $method, 'devis', 'design', now(), $o['id']]);
-    $todo = $o['user_id'] ? "Le client a déjà un compte." : "À faire : activez son compte (bouton « Activer le compte client »).";
     send_mail(notify_email(), "Paiement reçu : {$o['reference']} — " . money((int) $o['amount_cents']),
         "La commande {$o['reference']} ({$o['name']}) est payée (" . ($method === 'online' ? 'en ligne' : 'service client') . ").\n"
-        . "Elle passe à l'étape « Design en cours ».\n$todo\n\n" . url('/tapmin/commandes/' . $o['id']) . "\n");
+        . "Elle passe à l'étape « Design en cours ». Le compte du client est activé automatiquement.\n\n" . url('/tapmin/commandes/' . $o['id']) . "\n");
     in_lang($o['lang'], fn() => send_mail($o['email'], t('Paiement reçu — commande {ref}', ['ref' => $o['reference']]),
-        t("Bonjour {nom},\n\nNous avons bien reçu votre paiement de {montant} pour la commande {ref}. Merci !\n\nNotre équipe prépare votre épreuve de design et active votre espace EliteTaP : vous recevrez votre accès par courriel.\n\nL'équipe EliteTap\n",
+        t("Bonjour {nom},\n\nNous avons bien reçu votre paiement de {montant} pour la commande {ref}. Merci !\n\nNous vous tenons au courant de chaque étape de la production.\n\nL'équipe EliteTap\n",
             ['nom' => $o['name'], 'montant' => money((int) $o['amount_cents']), 'ref' => $o['reference']])));
+    // Activation du compte : création (avec lien pour choisir le mot de passe) ou rattachement au compte existant
+    order_ensure_client(row('SELECT * FROM orders WHERE id = ?', [$o['id']]));
 }
 
 /** Courriel de confirmation envoyé après la demande (et sur « Renvoyer le lien »). */

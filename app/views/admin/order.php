@@ -125,7 +125,7 @@
           <label class="form" style="margin-top: 12px;"><span class="small">Lien de paiement à partager (WhatsApp…)</span><input type="text" readonly value="<?= e($payLink) ?>" onclick="this.select()" class="cell-input mono"></label>
         <?php endif; ?>
 
-        <form method="post" action="/tapmin/commandes/<?= (int) $o['id'] ?>/paye" class="form paid-form" data-confirm="Enregistrer ce paiement ? Le client recevra son reçu ; vous activerez ensuite son compte.">
+        <form method="post" action="/tapmin/commandes/<?= (int) $o['id'] ?>/paye" class="form paid-form" data-confirm="Enregistrer ce paiement ? Le client recevra son reçu et son compte sera activé.">
           <?= csrf_field() ?>
           <h3 class="h3-sm">Paiement reçu hors ligne</h3>
           <div class="grid-2">
@@ -159,7 +159,7 @@
         <p><strong><?= e($client['name']) ?></strong><br><span class="muted small"><?= e($client['email']) ?></span></p>
         <?php if ($client['slug']): ?><p><a href="/u/<?= e($client['slug']) ?>" target="_blank" rel="noopener"><?= e(public_host()) ?>/u/<?= e($client['slug']) ?></a></p><?php endif; ?>
       <?php else: ?>
-        <p class="muted small"><?= $existing ? 'Un compte existe déjà pour ce courriel (' . e($existing['name']) . ').' : ($o['paid_at'] ? 'Commande payée : activez le compte du client.' : 'À faire après le paiement.') . ' Activer le compte envoie au client un lien pour choisir son mot de passe (72 h). Les cartes liées sont activées sur son profil.' ?></p>
+        <p class="muted small"><?= $existing ? 'Un compte existe déjà pour ce courriel (' . e($existing['name']) . ').' : ($o['paid_at'] ? 'Commande payée sans compte : activez-le manuellement.' : 'Le compte s\'active automatiquement au paiement. Vous pouvez aussi l\'activer avant.') . ' Activer le compte envoie au client un lien pour choisir son mot de passe (72 h). Les cartes liées sont activées sur son profil.' ?></p>
         <form method="post" action="/tapmin/commandes/<?= (int) $o['id'] ?>/client">
           <?= csrf_field() ?>
           <button class="btn <?= $o['paid_at'] ? 'btn-primary' : 'btn-light' ?> btn-block" type="submit"><?= $existing ? 'Relier au compte existant' : 'Activer le compte client' ?></button>
